@@ -1,0 +1,58 @@
+{
+  "defaults": {
+    "requests_per_concurrency": 4,
+    "formal_requests": null,
+    "max_rounds": 2,
+    "latency_stat": "Average",
+    "slo_operator": "<"
+  },
+  "scenes": {
+    "p16": {
+      "input_tokens": 16384,
+      "output_tokens": 1,
+      "prefix_fraction": 0,
+      "hit_min": 0,
+      "hit_max": 0,
+      "slo_ms": 2000,
+      "above_400b_ms": 4000
+    },
+    "p128": {
+      "input_tokens": 131072,
+      "output_tokens": 1,
+      "prefix_fraction": 0,
+      "hit_min": 0,
+      "hit_max": 0,
+      "slo_ms": 15000,
+      "above_400b_ms": 20000
+    },
+    "p90": {
+      "input_tokens": 131072,
+      "output_tokens": 1,
+      "prefix_fraction": 0.9,
+      "hit_min": 0.88,
+      "hit_max": 0.91,
+      "slo_ms": 7000,
+      "above_400b_ms": 10000
+    },
+    "d16": {
+      "input_tokens": 16384,
+      "output_tokens": 1024,
+      "prefix_fraction": 1,
+      "hit_min": 0.99,
+      "hit_max": 1,
+      "slo_ms": 20
+    },
+    "d128": {
+      "input_tokens": 131072,
+      "output_tokens": 1024,
+      "prefix_fraction": 1,
+      "hit_min": 0.99,
+      "hit_max": 1,
+      "slo_ms": 20
+    }
+  },
+  "optional_d_ms": {
+    "h20_relaxed": 50,
+    "large_2t": 30
+  }
+}

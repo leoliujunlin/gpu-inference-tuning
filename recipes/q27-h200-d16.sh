@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+vllm serve /home/weight/Qwen3.8-27B \
+  --host 127.0.0.1 --port 18259 --served-model-name qwen38-27b --tensor-parallel-size 1 \
+  --data-parallel-size 1 --max-model-len 18432 --enable-prefix-caching \
+  --speculative-config '{"method": "mtp", "num_speculative_tokens": 2}' --language-model-only \
+  --prefix-match-unit 64
