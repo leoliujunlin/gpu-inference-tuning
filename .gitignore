@@ -5,6 +5,10 @@
 !/README.md
 !/AGENTS.md
 !/CLAUDE.md
+!/CONTRIBUTING.md
+!/.agents/
+/.agents/*
+!/.agents/skills/
 !/docs/
 !/guides/
 !/tools/
@@ -17,6 +21,8 @@ __pycache__/
 *.log
 *.sqlite*
 *.db
+*.nsys-rep
+*.ncu-rep
 *.zip
 *.jsonl
 *.xlsx

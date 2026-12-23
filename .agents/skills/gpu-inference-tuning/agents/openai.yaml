@@ -1,0 +1,4 @@
+interface:
+  display_name: "GPU 推理性能调优"
+  short_description: "从已有部署指南选择基线，用有限机时定位瓶颈并验证算子收益"
+  default_prompt: "使用 $gpu-inference-tuning 查找适用的配置，列出需要确认的测试条件和最值得做的第一组对照。"

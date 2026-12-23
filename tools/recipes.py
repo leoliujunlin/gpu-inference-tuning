@@ -18,10 +18,14 @@ def check(ok, message):
         raise ValueError(str(message))
 
 
-def material():
+def guide_data():
     body = GUIDE.read_text(encoding="utf-8")
     raw = body.split('<script id="records" type="application/json">', 1)[1].split("</script>", 1)[0]
-    data = json.loads(raw)
+    return json.loads(raw)
+
+
+def material():
+    data = guide_data()
     entries, output = {}, {}
     for group in data["groups"]:
         for row in group["rows"]:
@@ -36,7 +40,7 @@ def material():
                 entry["baseline"] = "measured"
                 entry["extension"] = "DP8 专项"
             entries[key] = entry
-            output[f"recipes/{key}.sh"] = ("#!/usr/bin/env bash\nset -euo pipefail\n" + row["command"] + "\n").encode()
+            check(isinstance(row["command"], str) and "vllm serve " in row["command"], key)
             if not extra:
                 continue
             blob = base64.b64decode(extra["archive"], validate=True)
@@ -78,11 +82,17 @@ def catalog():
     return result
 
 
-def script(key):
+def command(key):
+    """Read the exact base command from the guide. Do not write a script to the checkout."""
     check(key in catalog(), f"未知配方 {key}")
-    name = key + ".sh"
-    path = ROOT / "recipes" / name
-    return path if path.exists() else ROOT / "recipes/additions" / name
+    for group in guide_data()["groups"]:
+        for row in group["rows"]:
+            if row["id"] == key:
+                return "#!/usr/bin/env bash\nset -euo pipefail\n" + row["command"] + "\n"
+    # Optional standalone additions from before the guide was published.
+    addition = ROOT / "recipes/additions" / (key + ".sh")
+    check(addition.is_file(), f"指南中找不到 {key}，请核对索引")
+    return addition.read_text(encoding="utf-8")
 
 
 def main():
@@ -94,15 +104,15 @@ def main():
     show = sub.add_parser("show")
     show.add_argument("id")
     sub.add_parser("verify")
-    sub.add_parser("extract", help="仅从快照补齐缺失文件，不覆盖已有文件")
+    sub.add_parser("extract", help="仅补齐索引和扩展包，不创建基础脚本或覆盖已有文件")
     opts = cli.parse_args()
     if opts.action in {"verify", "extract"}:
         sync(opts.action == "extract")
     elif opts.action == "show":
         import sys
-        path = script(opts.id)
+        script = command(opts.id)
         print(json.dumps(catalog()[opts.id], ensure_ascii=False, indent=2), file=sys.stderr)
-        print(path.read_text(encoding="utf-8"), end="")
+        print(script, end="")
     else:
         for key, row in catalog().items():
             if opts.model and opts.model.lower() not in row["model"].lower():

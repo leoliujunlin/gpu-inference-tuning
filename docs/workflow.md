@@ -1,10 +1,12 @@
 # 从一个任务到两份报告
 
+> 本页是保留的 vLLM 定长 completions 工具用法。通用调优先读 [Skill](../.agents/skills/gpu-inference-tuning/SKILL.md)。其他引擎、Chat 或不同验收口径可沿用[测量方法](../.agents/skills/gpu-inference-tuning/references/measurement.md)，无需使用本页的 JSON 和执行器。
+
 以下命令在获准的 Linux 环境、仓库根目录、同一 Bash 会话内执行。Agent 负责连接、核实资源、启动独立服务并根据结果决定下一轮。仓库中的工具不保存连接信息，不接管机器上的已有服务。
 
 ## 1　先给用户看本次口径
 
-已有明确指令直接采用。其余项目先用候选值，集中确认一次。以下用 Qwen3.8-Flash-Next 四卡纯D 演示配置流程。模板选用历史基础命令，新的定长 completions 测试另立基线。
+已有明确指令直接采用。其余项目先用候选值，集中确认一次。以下用 Qwen3.8-Flash-Next 四卡纯D 演示配置流程。工具从离线网页读取历史基础命令。示例改用定长 completions 接口时另测基线。
 
 ```bash
 mkdir -p work

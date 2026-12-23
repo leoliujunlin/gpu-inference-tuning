@@ -198,7 +198,7 @@ def main():
     opts = p.parse_args()
     try:
         task = json.loads(load(opts.task))
-        script = load(opts.serve or recipes.script(task["recipe"]))
+        script = load(opts.serve) if opts.serve else recipes.command(task["recipe"])
         t = prepare(task, script, opts.startup)
         print({k:t[k] for k in ("run", "scene", "cards", "mount_at", "requests", "dp_limits", "candidate")})
         if opts.write:

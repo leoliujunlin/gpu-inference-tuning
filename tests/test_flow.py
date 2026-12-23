@@ -7,7 +7,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from tools import aisbench_round, cache, data, plan, report, workload
+from tools import aisbench_round, cache, data, plan, recipes, report, workload
 
 
 class OfflineFlow(unittest.TestCase):
@@ -20,7 +20,7 @@ class OfflineFlow(unittest.TestCase):
         self.startup.write_text("Synthetic DP0 1.9 DP1 2.5\n", encoding="utf-8")
         self.corpus = self.root / "corpus.jsonl"
         self.corpus.write_text(json.dumps({"tokens": list(range(16384))}) + "\n", encoding="utf-8")
-        self.script = plan.load(plan.ROOT / "recipes/next-h200-d16.sh")
+        self.script = recipes.command("next-h200-d16")
         self.task = report.read(plan.ROOT / "examples/task.json")
         self.task.update(
             run="synthetic-d16", recipe="next-h200-d16", scene="d16",
@@ -32,6 +32,15 @@ class OfflineFlow(unittest.TestCase):
             dp_capacity=[dict(rank=0, startup=1.9, scheduler=128, physical=3),
                          dict(rank=1, startup=2.5, scheduler=128, physical=2)])
         self.p = plan.prepare(self.task, self.script, self.startup)
+
+    def test_guide_is_the_command_source(self):
+        rows = [r for g in recipes.guide_data()["groups"] for r in g["rows"]]
+        row, = [r for r in rows if r["id"] == "next-h200-d128"]
+        self.assertEqual(recipes.command(row["id"]).splitlines()[2:], row["command"].splitlines())
+        self.assertFalse(any(path.startswith("recipes/") and path.endswith(".sh")
+                             for path in recipes.material()))
+        with self.assertRaises(ValueError):
+            recipes.command("../unknown")
 
     def test_admission(self):
         self.assertEqual(self.p["dp_limits"], [1, 2])
