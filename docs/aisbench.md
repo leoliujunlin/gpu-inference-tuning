@@ -4,6 +4,10 @@
 
 在获准使用的 Linux 测试环境中运行。AISBench 客户端与 vLLM 共享回环网络和测量目录，客户端可读取权重目录中的 tokenizer。仅支持流式 `/v1/completions` 和预先分词的 token ID。不同 Chat 模板、输入处理、软件版本或推测配置需要单独验证。
 
+## 如果历史记录是 Chat
+
+`recipes.py list` 和网页都标明实测接口。遇到 `/v1/chat/completions`，先核对历史镜像、模板、分词器和流式设置。可从 [AISBench 的 VLLMCustomAPIChat 示例](https://github.com/AISBench/benchmark/blob/272dfb716de341ddaef8991cfbb6c1c882b8ff29/ais_bench/configs/api_examples/demo_infer_vllm_api.py) 选取与本机版本兼容的客户端，用原始消息试发一条，核验模板展开后的输入长度、输出和缓存命中，再按[测量约定](../.agents/skills/gpu-inference-tuning/references/measurement.md)单独组织测试。示例只提供接口用法。模板、语料或接口改变时重建基线，历史成绩单列。
+
 ## 核对客户端
 
 离线预览与测试只依赖 Python 3.10 及以上版本的标准库。正式执行需使用已安装 AISBench 的环境，记录客户端版本或提交号。核实以下导入和 CLI 选项，尤其是 `--num-warmups`、`--summarizer` 和 `--reuse`。

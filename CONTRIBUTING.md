@@ -39,7 +39,7 @@
 1. 核对 `models`、`intros` 与 `groups[].rows[]` 的模型键、分组和唯一 ID。更新场景、版本、卡数、依赖、参数说明及实测数据。先用已有同类条目作样例，核对 `command`、`result`、`baseResult`、`alternate` 和 `extra` 的对应关系。不要手工拼测量窗口或借用相似记录。
 2. 源码修改只针对对应包。更新 `checksums.json`、ZIP、`extra.files`、`sources`、`extra.archive`、`extra.digest` 和 `extra.size`。共享源码按内容引用，保留其他记录依赖的旧版本。核对 ZIP 文件列表、逐文件摘要及解包后源码。检查包内路径、开发模式、网络暴露、镜像兼容与数值回归。校准或本机 RPC 只用于隔离的实验进程。
 3. 验证离线打开、按模型及卡数切换、复制命令和扩展包下载。对照网页真实选中项，缺失场景可能自动落到相近配置。同步 Markdown 覆盖范围内的基础命令。超出原结构的新引擎可单独成篇。
-4. 首页的“在线预览”留空直到获准发布。审核范围包括 Git 历史、网页内嵌数据和解压后的代码。公开后如采用 [HTML Preview](https://github.com/htmlpreview/htmlpreview.github.com)，使用 `https://htmlpreview.github.io/?https://github.com/<owner>/<repo>/blob/main/guides/<file>.html` 形式的分支链接，固定提交链接只用于历史版本。先实际测试动态筛选与下载，再添加可用入口。第三方可能缓存，保留本地离线文件。禁止向预览服务提交私有链接、临时下载凭据或访问令牌。
+4. [在线指南](https://leoliujunlin.github.io/gpu-inference-tuning/)由 GitHub Pages 从 `main` 根目录发布。更新原 HTML 即可同步在线和离线内容。切换默认版本时一并更新 `index.html` 和 `README.md` 的链接，保留旧版直达地址。推送前检查历史、网页数据与解压后的代码，部署完成后匿名打开首页、指定配置和下载链接。
 
 ## 已有 vLLM 快照的兼容性
 

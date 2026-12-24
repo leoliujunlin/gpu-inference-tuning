@@ -1,5 +1,6 @@
 """Exercise an entire two-DP trial offline. Only the service and CLI are fakes."""
 from datetime import datetime, timedelta, timezone
+import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -41,6 +42,22 @@ class OfflineFlow(unittest.TestCase):
                              for path in recipes.material()))
         with self.assertRaises(ValueError):
             recipes.command("../unknown")
+
+    def test_chat_lookup_keeps_script_clean(self):
+        key = "next-h200-d128"
+        args = ["recipes.py", "list", "--model", "Flash-Next", "--gpu", "H200", "--cards", "4", "--scene", "d128"]
+        with patch("sys.argv", args), patch("sys.stdout", new_callable=io.StringIO) as listing:
+            recipes.main()
+        self.assertEqual([line.split()[0] for line in listing.getvalue().splitlines()], [key])
+        self.assertIn("/v1/chat/completions", listing.getvalue())
+        with patch("sys.argv", ["recipes.py", "show", key]), \
+                patch("sys.stdout", new_callable=io.StringIO) as script, \
+                patch("sys.stderr", new_callable=io.StringIO) as details:
+            recipes.main()
+        self.assertEqual(script.getvalue(), recipes.command(key))
+        meta = json.loads(details.getvalue())
+        self.assertEqual(meta["version"], "0.33.0")
+        self.assertIn("重测基线", meta["usage"])
 
     def test_admission(self):
         self.assertEqual(self.p["dp_limits"], [1, 2])

@@ -18,10 +18,10 @@ description: 用于大模型 GPU 推理服务的配置检索、vLLM 或 SGLang �
 
 1. 在项目根目录的 `guides/` 搜索模型全名、别名、架构和目标引擎。先查 Markdown，再查同版本网页。按权重与分词器、设备和卡数、框架构建、P/D 角色、真实长度、缓存、接口和时延口径筛选。可靠同条件 GPU 结果优先。版本迁移先验证后端和默认值是否已变。查[模型经验](../../../docs/tuning.md)和[跨框架对照](../../../guides/experience.md)中的反例，跳过已证实无效且条件未变的尝试。
 2. 新模型先查 [vLLM Ascend 模型教程](https://docs.vllm.ai/projects/ascend/zh-cn/latest/tutorials/index.html) 的同模型、相近版本和同角色章节。H20 可先看 A3，H200 可先看 A5 档，记录页面实际硬件名。提取并行拓扑、专家切分、分块、调度预算、缓存策略、推测方法和步数。按 GPU 的显存、头数、互联和内核支持重新筛选。NPU 专属开关、逻辑卡数和吞吐比例不能直接移植。
-3. 查不到同角色方案，或要落实为可运行的 GPU 命令时，查 [vLLM Recipes](https://recipes.vllm.ai/)、[vLLM 文档](https://docs.vllm.ai/en/latest/) 或 [SGLang Cookbook](https://docs.sglang.io/cookbook/intro) 与[引擎文档](https://docs.sglang.io/)。按框架版本、模型 ID、GPU 代际检索，继续看对应发布标签、官方示例和模型卡。区分官方建议、历史实测和待验证推断。保留具体来源、版本、原始参数、迁移理由。优先选择直接匹配的 GPU 实现，避免为重复思路消耗机时。
+3. 查不到同角色方案，或要落实为可运行的 GPU 命令时，查 [vLLM Recipes](https://recipes.vllm.ai/)、[vLLM 文档](https://docs.vllm.ai/en/latest/) 或 [SGLang Cookbook](https://docs.sglang.io/cookbook/intro) 与[引擎文档](https://docs.sglang.io/)。按框架版本、模型 ID、GPU 代际检索，继续看对应发布标签、官方示例和模型卡。区分官方建议、历史实测和待验证推断。入口页用于检索。将实际采用的版本标签或提交号、章节链接、查阅日期、原始参数与迁移理由记入本地实验报告。优先选择直接匹配的 GPU 实现，避免为重复思路消耗机时。
 4. 未找到配方时，从模型配置识别稠密或 MoE、注意力与 KV 分组、滑窗或循环状态、推测能力、权重格式。估算权重、工作区、图和缓存余量。用目标版本实际帮助与启动日志确认可用参数、执行后端和回退。给出最可能成功的一个布局及一项有证据的备选。合部命令可用于验通，纯P、纯D 和端到端需各自测量。
 
-**读取现有单文件指南。** 在仓库根目录，可选用 `python tools/recipes.py list --model <关键词>` 和 `python tools/recipes.py show <id>` 读取本批基础命令。`tools/plan.py` 与 `tools/cache.py` 的限制只适用于[既有 vLLM 流程](../../../docs/workflow.md)。 对 `vllm-0.34.0.html`，用文本解析 `script#records` 的 JSON，按 `models[row.model]` 和 `groups[].rows[]` 精确匹配 `gpu/cards/version/scene`，同时核对 `result.interface`、权重及扩展依赖。`p16/p128/p90/d16/d128` 分别对应两档纯P、128K 90% cache纯P 和两档纯D。仅取匹配行，避免将全部内嵌源码放入上下文。缺项明确给出最接近配置及其差异，不依据页面自动切换猜测。
+**读取现有单文件指南。** 在仓库根目录，可选用 `python tools/recipes.py list --model <关键词>` 和 `python tools/recipes.py show <id>` 读取本批基础命令。`tools/plan.py` 与 `tools/cache.py` 的限制只适用于[既有 vLLM 流程](../../../docs/workflow.md)。对 `vllm-0.34.0.html`，用文本解析 `script#records` 的 JSON，按 `models[row.model]` 和 `groups[].rows[]` 精确匹配 `gpu/cards/version/scene`，同时核对 `result.interface`、权重及扩展依赖。`p16/p128/p90/d16/d128` 分别对应两档纯P、128K 90% cache纯P 和两档纯D。仅取匹配行，避免将全部内嵌源码放入上下文。缺项明确给出最接近配置及其差异，不依据页面自动切换猜测。
 
 - `command` 是基础命令。含 `extra` 时核对 `extra.command`、`extra.archive` 和 `result` 归属。`baseResult` 有值时区分基础实测与专项对照，`pending` 表示待继续调优。需要算子代码时先查看 `extensions/<id>/`，也可用网页内嵌包。先校验 SHA-256，在独立本地目录审查依赖和启动器。
 - 新版指南允许不同结构，按该指南说明读取。离线无法检索官方来源时，注明查阅范围和缺口。

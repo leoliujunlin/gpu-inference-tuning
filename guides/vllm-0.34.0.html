@@ -418,7 +418,7 @@ function selectScript(r){
     }
   }
   $("tip").textContent=full?"下载 ZIP 后执行包内 start.sh。单独复制上面的命令不会加载完整运行环境。":"";
-  const values=[r.gpu+" × "+r.cards,shown.parallel,version(r)];
+  const values=[r.gpu+" × "+r.cards,shown.parallel,version(r),"实测接口 "+r.result.interface];
   $("meta").innerHTML=values.map((s,i)=>'<span class="'+(i===2&&r.version!==data.version?"version-note":"")+'">'+esc(s)+'</span>').join("");
   const notes=full?[r.extra.shm,...r.notes.filter(t=>!t.startsWith("共享内存"))].filter(Boolean):r.notes;
   $("notes").innerHTML=notes.map(t=>'<span class="tag'+(t.includes("待")?" warn":"")+'">'+esc(t)+'</span>').join("");

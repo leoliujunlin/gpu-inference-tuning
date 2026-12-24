@@ -1,37 +1,41 @@
 # GPU 推理性能调优
 
-面向大模型推理的配置查找、性能测试和算子分析。按模型、框架、GPU 和负载选择起点，在有限机时内找出满足时延目标的高吞吐配置。
+**[在线查启动脚本与实测数据](https://leoliujunlin.github.io/gpu-inference-tuning/guides/vllm-0.34.0.html)** · [P / D 命令速查](guides/vllm-0.34.0.md) · [离线网页](guides/vllm-0.34.0.html) · [贡献指南](CONTRIBUTING.md)
 
-| 部署指南 | 硬件 | 快速查询 | 离线网页 | 在线预览 |
-| --- | --- | --- | --- | --- |
-| vLLM 0.34.0 阶段 | H20 / H200 | [P、D 基础命令](guides/vllm-0.34.0.md) | [下载后用浏览器打开](guides/vllm-0.34.0.html) | — |
+按模型、H20 / H200、P / D 节点和场景筛选，核对卡数、实测版本与接口。基础脚本无需自定义扩展。需要复现实测推荐时，可在网页查看差异并下载源码包。离线使用时，点击 GitHub 文件页的 **Download raw file**，用浏览器打开保存的 HTML 即可。
 
-覆盖 DeepSeek-V4.1-Flash、Qwen3.5-397B-A17B、Qwen3.6-35B-A3B、Qwen3.8-27B、Qwen3.8-Flash-Next 和 Step-5-Preview。网页可按模型、卡型、卡数和场景选择配置，展开实测参数、数据及自定义算子源码。框架版本以所选记录为准。
+vLLM 0.34.0 阶段收录 DeepSeek-V4.1-Flash、Qwen3.5-397B-A17B、Qwen3.6-35B-A3B、Qwen3.8-27B、Qwen3.8-Flash-Next 和 Step-5-Preview。部分记录沿用历史版本，以所选配置为准。
 
-## 开始调优
+## 让 Agent 开始
 
-在仓库中调用 [`$gpu-inference-tuning`](.agents/skills/gpu-inference-tuning/SKILL.md)，或让 Agent 读取 [AGENTS.md](AGENTS.md)。可用于 vLLM、SGLang 和其他推理引擎。仓库中的实测指南目前以 vLLM 为主。
+```bash
+git clone https://github.com/leoliujunlin/gpu-inference-tuning.git
+cd gpu-inference-tuning
+```
 
-> 用 $gpu-inference-tuning 调优〈模型〉，框架和版本为〈引擎、版本〉，权重在〈目录〉。可用〈机器别名、卡号、是否独占、授权时段〉。测〈场景〉，要求〈时延、吞吐目标〉，预算〈机时或轮数〉。先列出拟用的默认值和基线来源，确认后执行，结果保存到〈本地目录〉。
+在仓库根目录启动 Agent。支持项目 Skill 的客户端可直接调用 [`$gpu-inference-tuning`](.agents/skills/gpu-inference-tuning/SKILL.md)，其他客户端先读 [AGENTS.md](AGENTS.md)。
 
-也可以只查配置或分析已有日志，无需连接 GPU。已有模型优先复用同条件实测，新模型先查 Ascend 同角色方案，再核对目标 GPU 框架的官方配方。根据第一轮瓶颈选择下一次实验。
+**只查配置**，复制这句话就能试用。
 
-| 需要解决的问题 | 入口 |
-| --- | --- |
-| 已有模型先试哪个配置，哪些改动曾经退化 | [六个模型的经验](docs/tuning.md) · [跨框架迁移](guides/experience.md) |
-| 如何约定场景、用 AISBench 测量和输出报告 | [测量与交付](.agents/skills/gpu-inference-tuning/references/measurement.md) |
-| TTFT、TPOT 或多卡扩展异常，如何定位到算子 | [算子分析](.agents/skills/gpu-inference-tuning/references/operators.md) |
-| 如何增加模型、框架、调优经验或复现包 | [维护指南](CONTRIBUTING.md) |
+> 读 AGENTS.md，查 Qwen3.8-Flash-Next 在 H200 四卡上跑 128K 纯D 的基础命令。说明实测版本、接口、扩展依赖和复现条件。只查本地资料，不连接机器。
 
-## 可选的 vLLM 工具
-
-现有 [AISBench 流程](docs/workflow.md) 适用于 H20 / H200 上的单机 vLLM 定长 `/v1/completions` 测试。查询命令直接从离线网页读取。用 Python 3.10+ 可离线查看一个四卡示例。
+[查看这个例子](https://leoliujunlin.github.io/gpu-inference-tuning/guides/vllm-0.34.0.html#next-h200-d128) 应找到 vLLM 0.33.0、TP2 / DP2 / EP4 和 Chat 接口。也可用 Python 3.10+ 离线查询。
 
 ```bash
 python tools/recipes.py list --model Flash-Next --gpu H200 --cards 4 --scene d128
 python tools/recipes.py show next-h200-d128
 ```
 
-该条历史测量使用 vLLM 0.33.0 和 Chat 接口。改用定长工具时需新测基线。其他引擎可直接按 Skill 的方法使用相应原生工具。[自定义扩展](extensions/README.md) 包含内核、专家布局与观测模块，按需使用。
+**要做实测**，填入已知条件即可。场景、限制和目标按本次要求调整。
 
-实际任务单、语料、性能数据和两份报告默认留在 `work/` 或仓库外。只将审核过的通用经验、配置和复现材料纳入版本管理。
+> 读 AGENTS.md，调优〈模型〉，权重在〈目录〉，使用〈框架及版本〉。可用〈机器别名、卡号、是否独占、授权时段〉。测〈场景和接口〉，要求〈时延口径、吞吐目标〉，预算〈机时或轮数〉。先列出基线来源、待确认的默认值和首个对照，确认后执行。把性能数据、调优报告和含命令的实验报告存到〈本地目录〉。
+
+## 按需查阅
+
+| 任务 | 入口 |
+| --- | --- |
+| 选基线、避开已知退化 | [六个模型的经验](docs/tuning.md) · [跨框架迁移与 SGLang 示例](guides/experience.md) |
+| 定场景、测性能、出报告 | [测量与交付](.agents/skills/gpu-inference-tuning/references/measurement.md) · [AISBench](docs/aisbench.md) |
+| 排查 TTFT、TPOT、多卡扩展 | [算子分析](.agents/skills/gpu-inference-tuning/references/operators.md) · [自定义扩展](extensions/README.md) |
+
+[定长工具](docs/workflow.md)仅适用于单机 vLLM `/v1/completions`。Chat 实测需匹配原接口和模板，换接口要重测基线。SGLang 等引擎按 Skill 选择适配的客户端。任务、语料、现场数据和报告默认保存在 `work/` 或仓库外。

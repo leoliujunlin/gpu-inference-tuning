@@ -111,7 +111,10 @@ def main():
     elif opts.action == "show":
         import sys
         script = command(opts.id)
-        print(json.dumps(catalog()[opts.id], ensure_ascii=False, indent=2), file=sys.stderr)
+        meta = catalog()[opts.id]
+        if meta.get("interface") == "/v1/chat/completions":
+            meta["usage"] = "历史测量使用 Chat。定长工具只支持 /v1/completions，切换接口需重测基线。见 docs/aisbench.md"
+        print(json.dumps(meta, ensure_ascii=False, indent=2), file=sys.stderr)
         print(script, end="")
     else:
         for key, row in catalog().items():
@@ -120,7 +123,7 @@ def main():
             if all(getattr(opts, k) is None or str(row[k]).lower() == getattr(opts, k).lower()
                    for k in ("scene", "gpu", "version", "cards")):
                 print(f"{key:28} {row['model']:26} {row['gpu']} × {row['cards']}   "
-                      f"{row['version']}  {row['parallel']}  {' '.join(row['notes'])}")
+                      f"{row['version']}  {row['parallel']}  {row.get('interface', '')}  {' '.join(row['notes'])}")
 
 
 if __name__ == "__main__":

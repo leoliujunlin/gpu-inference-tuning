@@ -15,6 +15,18 @@
 - **DeepSeek 的长上下文索引。** 在 SGLang 定制实现的 H20 128K 90% cache纯P 对照中，固定并发 16，改变索引打分精度后 TTFT 下降。另一组选择和回写优化在 128K 微测变快，在 64K 混部反而出现吞吐回退。先比较同形状内核与数值，再复测目标场景。定制实现不能直接当作上游开关。
 - **跨引擎的纯D 速度差。** 按同一计数定义对比每轮推进量。两边都接近 4.6 个 token 时，盲调推测步数收效可能有限。先比较真实周期，再看图回放、目标模型验证、KV 读取和专家后端。见[算子分析](../.agents/skills/gpu-inference-tuning/references/operators.md)。
 
+## SGLang 0.5.22 单卡验通示例
+
+用已授权的空闲卡、单卡可容纳的模型和独立端口。先设定 `GPU_ID`、`WEIGHTS`、`PORT`，在目标镜像中核对版本和帮助。此例只验证服务与客户端能否连通，多卡布局按模型另选。
+
+```bash
+python -c 'from importlib.metadata import version; print(version("sglang"))'
+sglang serve --help
+CUDA_VISIBLE_DEVICES="$GPU_ID" sglang serve --model-path "$WEIGHTS" --host 127.0.0.1 --port "$PORT"
+```
+
+服务就绪后，用同机客户端检查 `GET /v1/models` 和一条实际请求。纯D 先按各实例可用 token 池、实际请求形状和运行请求上限确定并发。缓存轮次确认服务归属且上一轮排空后，按[本版原生接口](https://github.com/sgl-project/sglang/blob/v0.5.22/docs/docs/basic_usage/native_api.mdx)调用 `POST /flush_cache`，确认成功，逐路预热并核验命中。用匹配接口的客户端按[测量约定](../.agents/skills/gpu-inference-tuning/references/measurement.md)建基线，记录实际后端、排队、抢占及同轮时延和吞吐。
+
 ## 首轮选择
 
 只借用已核实可行的布局与假设。若目标版本有同模型、同硬件的原生推荐，先用其建立基线，另一引擎中有明确收益且执行路径不同的改动才值得加测。没有合适实现时记录限制和下一次最有价值的对照，不将缺失能力计作零吞吐。
