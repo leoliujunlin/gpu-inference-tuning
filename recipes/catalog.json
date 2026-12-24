@@ -91,6 +91,25 @@
     "extension": "静态专家布局与逐行掩码",
     "baseline": "separate"
   },
+  "ds-h200-p90-4gpu": {
+    "gpu": "H200",
+    "cards": 4,
+    "scene": "p90",
+    "version": "0.34.0",
+    "parallel": "TP1/DP4/EP4",
+    "path": "/models/model",
+    "alias": "deepseek-v4.1-flash",
+    "port": "18427",
+    "notes": [
+      "共享内存 64 GiB",
+      "四卡对照，Engram 每路约需 47.2 GiB 锁页主机内存"
+    ],
+    "pending": false,
+    "model": "DeepSeek-V4.1-Flash-1017",
+    "interface": "/v1/chat/completions",
+    "extension": "主机 Engram 分片与 EPLB 观测",
+    "baseline": "observer-removed"
+  },
   "ds-h20-p16": {
     "gpu": "H20",
     "cards": 8,
@@ -607,6 +626,90 @@
     "extension": "运行观测",
     "baseline": "observer-removed"
   },
+  "next-h200-p90-4gpu": {
+    "gpu": "H200",
+    "cards": 4,
+    "scene": "p90",
+    "version": "0.34.0",
+    "parallel": "TP2/DP2/EP4",
+    "path": "/home/weight/Qwen3.8-Flash-Next-FP8",
+    "alias": "qwen38-flash-next-fp8",
+    "port": "18425",
+    "notes": [],
+    "pending": false,
+    "model": "Qwen3.8-Flash-Next",
+    "interface": "/v1/completions",
+    "extension": "运行观测",
+    "baseline": "observer-removed"
+  },
+  "next-h200-p16": {
+    "gpu": "H200",
+    "cards": 4,
+    "scene": "p16",
+    "version": "0.34.0",
+    "parallel": "TP2/DP2/EP4",
+    "path": "/home/weight/Qwen3.8-Flash-Next-FP8",
+    "alias": "qwen38-flash-next-fp8",
+    "port": "18425",
+    "notes": [],
+    "pending": false,
+    "model": "Qwen3.8-Flash-Next",
+    "interface": "/v1/completions",
+    "extension": null,
+    "baseline": "measured"
+  },
+  "next-h200-p128": {
+    "gpu": "H200",
+    "cards": 4,
+    "scene": "p128",
+    "version": "0.34.0",
+    "parallel": "TP2/DP2/EP4",
+    "path": "/home/weight/Qwen3.8-Flash-Next-FP8",
+    "alias": "qwen38-flash-next-fp8",
+    "port": "18425",
+    "notes": [],
+    "pending": false,
+    "model": "Qwen3.8-Flash-Next",
+    "interface": "/v1/completions",
+    "extension": null,
+    "baseline": "measured"
+  },
+  "next-h200-d16": {
+    "gpu": "H200",
+    "cards": 4,
+    "scene": "d16",
+    "version": "0.34.0",
+    "parallel": "TP2/DP2/EP4",
+    "path": "/home/weight/Qwen3.8-Flash-Next-FP8",
+    "alias": "qwen38-flash-next-fp8",
+    "port": "18424",
+    "notes": [
+      "各路实测准入 116 / 116，总并发上限 232，换环境须复核"
+    ],
+    "pending": false,
+    "model": "Qwen3.8-Flash-Next",
+    "interface": "/v1/completions",
+    "extension": "运行观测",
+    "baseline": "observer-removed"
+  },
+  "next-h200-d128": {
+    "gpu": "H200",
+    "cards": 4,
+    "scene": "d128",
+    "version": "0.34.0",
+    "parallel": "TP2/DP2/EP4",
+    "path": "/home/weight/Qwen3.8-Flash-Next-FP8",
+    "alias": "qwen38-flash-next-fp8",
+    "port": "18424",
+    "notes": [
+      "各路实测准入 54 / 54，总并发上限 108，换环境须复核"
+    ],
+    "pending": false,
+    "model": "Qwen3.8-Flash-Next",
+    "interface": "/v1/completions",
+    "extension": "运行观测",
+    "baseline": "observer-removed"
+  },
   "next-h200-p90": {
     "gpu": "H200",
     "cards": 8,
@@ -620,96 +723,6 @@
     "pending": false,
     "model": "Qwen3.8-Flash-Next",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
-  },
-  "next-h200-p16": {
-    "gpu": "H200",
-    "cards": 4,
-    "scene": "p16",
-    "version": "0.33.0",
-    "parallel": "TP2/DP2/EP4",
-    "path": "/home/weight/Qwen3.8-Flash-Next-FP8",
-    "alias": "qwen38-flash-next",
-    "port": "18190",
-    "notes": [
-      "四卡历史实测"
-    ],
-    "pending": false,
-    "model": "Qwen3.8-Flash-Next",
-    "interface": "/v1/chat/completions",
-    "extension": null,
-    "baseline": "measured"
-  },
-  "next-h200-p128": {
-    "gpu": "H200",
-    "cards": 4,
-    "scene": "p128",
-    "version": "0.33.0",
-    "parallel": "TP2/DP2/EP4",
-    "path": "/home/weight/Qwen3.8-Flash-Next-FP8",
-    "alias": "qwen38-flash-next",
-    "port": "18190",
-    "notes": [
-      "四卡历史实测"
-    ],
-    "pending": false,
-    "model": "Qwen3.8-Flash-Next",
-    "interface": "/v1/chat/completions",
-    "extension": null,
-    "baseline": "measured"
-  },
-  "next-h200-p90-4gpu": {
-    "gpu": "H200",
-    "cards": 4,
-    "scene": "p90",
-    "version": "0.33.0",
-    "parallel": "TP2/DP2/EP4",
-    "path": "/home/weight/Qwen3.8-Flash-Next-FP8",
-    "alias": "qwen38-flash-next",
-    "port": "18190",
-    "notes": [
-      "四卡历史实测"
-    ],
-    "pending": false,
-    "model": "Qwen3.8-Flash-Next",
-    "interface": "/v1/chat/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
-  },
-  "next-h200-d16": {
-    "gpu": "H200",
-    "cards": 4,
-    "scene": "d16",
-    "version": "0.33.0",
-    "parallel": "TP2/DP2/EP4",
-    "path": "/home/weight/Qwen3.8-Flash-Next-FP8",
-    "alias": "qwen38-flash-next",
-    "port": "18190",
-    "notes": [
-      "四卡历史实测"
-    ],
-    "pending": false,
-    "model": "Qwen3.8-Flash-Next",
-    "interface": "/v1/chat/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
-  },
-  "next-h200-d128": {
-    "gpu": "H200",
-    "cards": 4,
-    "scene": "d128",
-    "version": "0.33.0",
-    "parallel": "TP2/DP2/EP4",
-    "path": "/home/weight/Qwen3.8-Flash-Next-FP8",
-    "alias": "qwen38-flash-next",
-    "port": "18190",
-    "notes": [
-      "四卡历史实测"
-    ],
-    "pending": false,
-    "model": "Qwen3.8-Flash-Next",
-    "interface": "/v1/chat/completions",
     "extension": "运行观测",
     "baseline": "observer-removed"
   },
@@ -809,84 +822,72 @@
     "extension": "SM90 合并打分内核",
     "baseline": "separate"
   },
-  "step-h200-p16-special": {
+  "step-h200-p16": {
     "gpu": "H200",
     "cards": 8,
     "scene": "p16",
-    "version": "0.1.dev22912+g8224bb82f",
-    "parallel": "TP4/DP2/EP8",
-    "path": "/home/weight/Step-5-Preview",
-    "alias": "step5",
-    "port": "18250",
-    "notes": [],
-    "pending": false,
-    "model": "Step-5-Preview",
-    "interface": "/v1/completions",
-    "extension": null,
-    "baseline": "measured"
-  },
-  "step-h200-p128-special": {
-    "gpu": "H200",
-    "cards": 8,
-    "scene": "p128",
-    "version": "0.1.dev22912+g8224bb82f",
-    "parallel": "TP4/DP2/EP8",
-    "path": "/home/weight/Step-5-Preview",
-    "alias": "step5",
-    "port": "18250",
-    "notes": [],
-    "pending": false,
-    "model": "Step-5-Preview",
-    "interface": "/v1/completions",
-    "extension": null,
-    "baseline": "measured"
-  },
-  "step-h200-p90-special": {
-    "gpu": "H200",
-    "cards": 8,
-    "scene": "p90",
-    "version": "0.1.dev22912+g8224bb82f",
+    "version": "0.34.0",
     "parallel": "TP2/PP4/EP2",
     "path": "/home/weight/Step-5-Preview",
     "alias": "step5",
-    "port": "18250",
+    "port": "18426",
     "notes": [],
     "pending": false,
     "model": "Step-5-Preview",
     "interface": "/v1/completions",
     "extension": "SM90 合并打分内核",
-    "baseline": "separate"
+    "baseline": "native-scoring"
   },
-  "step-h200-d16-special": {
+  "step-h200-p128": {
+    "gpu": "H200",
+    "cards": 8,
+    "scene": "p128",
+    "version": "0.34.0",
+    "parallel": "TP2/PP4/EP2",
+    "path": "/home/weight/Step-5-Preview",
+    "alias": "step5",
+    "port": "18426",
+    "notes": [],
+    "pending": false,
+    "model": "Step-5-Preview",
+    "interface": "/v1/completions",
+    "extension": "SM90 合并打分内核",
+    "baseline": "native-scoring"
+  },
+  "step-h200-d16": {
     "gpu": "H200",
     "cards": 8,
     "scene": "d16",
-    "version": "0.1.dev22912+g8224bb82f",
+    "version": "0.34.0",
     "parallel": "TP4/DP2/EP8",
     "path": "/home/weight/Step-5-Preview",
     "alias": "step5",
-    "port": "18250",
-    "notes": [],
+    "port": "18426",
+    "notes": [
+      "各路实测准入 64 / 64，总并发上限 128，换环境须复核"
+    ],
     "pending": false,
     "model": "Step-5-Preview",
     "interface": "/v1/completions",
-    "extension": null,
-    "baseline": "measured"
+    "extension": "运行观测",
+    "baseline": "observer-removed"
   },
-  "step-h200-d128-special": {
+  "step-h200-d128": {
     "gpu": "H200",
     "cards": 8,
     "scene": "d128",
-    "version": "0.1.dev22912+g8224bb82f",
+    "version": "0.34.0",
     "parallel": "TP4/DP2/EP8",
     "path": "/home/weight/Step-5-Preview",
     "alias": "step5",
-    "port": "18250",
-    "notes": [],
+    "port": "18426",
+    "notes": [
+      "各路实测准入 16 / 16，总并发上限 32，换环境须复核"
+    ],
     "pending": false,
     "model": "Step-5-Preview",
     "interface": "/v1/completions",
-    "extension": null,
-    "baseline": "measured"
+    "extension": "运行观测",
+    "baseline": "observer-removed"
   }
 }

@@ -43,9 +43,22 @@ class OfflineFlow(unittest.TestCase):
         with self.assertRaises(ValueError):
             recipes.command("../unknown")
 
+    def test_current_example_and_scoring_paths(self):
+        example = report.read(plan.ROOT / "examples/task.json")
+        catalog = recipes.catalog()
+        row = catalog[example["recipe"]]
+        for key in ("model", "gpu", "version", "interface", "alias", "scene", "port"):
+            self.assertEqual(str(row[key]), str(example[key]), key)
+        self.assertEqual((row["version"], row["interface"]), ("0.34.0", "/v1/completions"))
+        self.assertEqual(row["cards"], len(example["gpu_ids"]))
+        self.assertEqual(row["baseline"], "observer-removed")
+        for key in ("step-h200-p16", "step-h200-p128"):
+            self.assertEqual(catalog[key]["baseline"], "native-scoring")
+        self.assertEqual(catalog["step-h200-p90"]["baseline"], "separate")
+
     def test_chat_lookup_keeps_script_clean(self):
-        key = "next-h200-d128"
-        args = ["recipes.py", "list", "--model", "Flash-Next", "--gpu", "H200", "--cards", "4", "--scene", "d128"]
+        key = "next-h20-d128"
+        args = ["recipes.py", "list", "--model", "Flash-Next", "--gpu", "H20", "--cards", "4", "--scene", "d128"]
         with patch("sys.argv", args), patch("sys.stdout", new_callable=io.StringIO) as listing:
             recipes.main()
         self.assertEqual([line.split()[0] for line in listing.getvalue().splitlines()], [key])
@@ -120,7 +133,7 @@ class OfflineFlow(unittest.TestCase):
         t = self.p
         plan.record(self.study, t, self.script, self.startup)
         changed = dict(self.task, port=19777, run="again", slo_ms=25)
-        script = self.script.replace("--port 18190", "--port 19777")
+        script = self.script.replace(f"--port {self.task['port']}", f"--port {changed['port']}")
         second = plan.prepare(changed, script, self.startup)
         self.assertEqual(second["candidate"], t["candidate"])
         plan.record(self.study, second, script, self.startup)

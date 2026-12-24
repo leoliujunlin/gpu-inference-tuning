@@ -10,10 +10,10 @@ if not __debug__:
 for f, expected in json.loads(pathlib.Path("checksums.json").read_text()).items():
     assert hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() == expected, f
 version = importlib.metadata.version("vllm")
-assert version == "0.1.dev22912+g8224bb82f" or version.startswith("0.1.dev22912+g8224bb82f+"), version
+assert version == "0.34.0" or version.startswith("0.34.0+"), version
 with socket.socket() as sock:
-    if sock.connect_ex(("127.0.0.1", 18250)) == 0:
-        raise SystemExit("Port 18250 is in use")
+    if sock.connect_ex(("127.0.0.1", 18426)) == 0:
+        raise SystemExit("Port 18426 is in use")
 print("vLLM", version, "files verified")
 PY
 RUN="$(mktemp -d "${TMPDIR:-/tmp}/vllm-XXXXXXXX")"
@@ -24,13 +24,14 @@ python3 - <<'PY'
 import importlib.util, pathlib, os
 root = pathlib.Path(os.environ['PYTHONPATH'].split(':')[0]).resolve()
 assert pathlib.Path(importlib.util.find_spec('vllm').origin).absolute().parent == root / 'vllm'
-folder = root / 'vllm/models/step5/nvidia/ops'
+folder = root / 'vllm/models/step5/common/ops'
 assert all((folder/p).is_file() for p in ('sparse_indexer_scores.py', 'step5_sm90_scores.py'))
 PY
 
-exec env vllm serve /home/weight/Step-5-Preview \
-  --host 127.0.0.1 --port 18250 --served-model-name step5 --api-server-count 1 \
-  --pipeline-parallel-size 2 --tensor-parallel-size 4 --data-parallel-size 1 --enable-expert-parallel \
-  --data-parallel-backend mp --distributed-executor-backend mp --disable-custom-all-reduce \
-  --max-model-len 133120 --max-num-batched-tokens 16384 --max-num-seqs 64 \
-  --gpu-memory-utilization 0.96 --enable-prefix-caching
+exec env VLLM_PP_LAYER_PARTITION=23,23,23,23 \
+  vllm serve /home/weight/Step-5-Preview \
+  --host 127.0.0.1 --port 18426 --served-model-name step5 --tensor-parallel-size 2 \
+  --data-parallel-size 1 --max-model-len 133120 --no-enable-prefix-caching --pipeline-parallel-size 4 \
+  --enable-expert-parallel --api-server-count 1 --max-num-batched-tokens 16384 --max-num-seqs 256 \
+  --gpu-memory-utilization 0.9 --data-parallel-rpc-port 19226 --data-parallel-backend mp \
+  --distributed-executor-backend mp --enforce-eager

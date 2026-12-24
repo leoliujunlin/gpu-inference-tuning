@@ -36,6 +36,8 @@ def material():
             entry.update(model=data["models"][row["model"]], interface=row["result"]["interface"],
                          extension=extra["name"] if extra else None,
                          baseline="separate" if row["alternate"] else "observer-removed" if extra else "measured")
+            if extra and not row["alternate"] and "step5_sm90_scores.py" in extra["files"]:
+                entry["baseline"] = "native-scoring"
             if row["baseResult"]:
                 entry["baseline"] = "measured"
                 entry["extension"] = "DP8 专项"
@@ -114,6 +116,8 @@ def main():
         meta = catalog()[opts.id]
         if meta.get("interface") == "/v1/chat/completions":
             meta["usage"] = "历史测量使用 Chat。定长工具只支持 /v1/completions，切换接口需重测基线。见 docs/aisbench.md"
+        elif meta.get("baseline") == "native-scoring":
+            meta["usage"] = "基础命令使用原生打分。复现实测推荐需加载 SM90 合并打分内核，见 extensions/README.md"
         print(json.dumps(meta, ensure_ascii=False, indent=2), file=sys.stderr)
         print(script, end="")
     else:

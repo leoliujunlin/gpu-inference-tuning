@@ -4,7 +4,7 @@
 
 按模型、H20 / H200、P / D 节点和场景筛选，核对卡数、实测版本与接口。基础脚本无需自定义扩展。需要复现实测推荐时，可在网页查看差异并下载源码包。离线使用时，点击 GitHub 文件页的 **Download raw file**，用浏览器打开保存的 HTML 即可。
 
-vLLM 0.34.0 阶段收录 DeepSeek-V4.1-Flash、Qwen3.5-397B-A17B、Qwen3.6-35B-A3B、Qwen3.8-27B、Qwen3.8-Flash-Next 和 Step-5-Preview。部分记录沿用历史版本，以所选配置为准。
+vLLM 0.34.0 阶段收录 DeepSeek-V4.1-Flash、Qwen3.5-397B-A17B、Qwen3.6-35B-A3B、Qwen3.8-27B、Qwen3.8-Flash-Next 和 Step-5-Preview。H200 已收录的配置均使用官方 vLLM 0.34.0。H20 的历史版本按条目标明。
 
 ## 让 Agent 开始
 
@@ -19,7 +19,7 @@ cd gpu-inference-tuning
 
 > 读 AGENTS.md，查 Qwen3.8-Flash-Next 在 H200 四卡上跑 128K 纯D 的基础命令。说明实测版本、接口、扩展依赖和复现条件。只查本地资料，不连接机器。
 
-[查看这个例子](https://leoliujunlin.github.io/gpu-inference-tuning/guides/vllm-0.34.0.html#next-h200-d128) 应找到 vLLM 0.33.0、TP2 / DP2 / EP4 和 Chat 接口。也可用 Python 3.10+ 离线查询。
+[四卡实测配置](https://leoliujunlin.github.io/gpu-inference-tuning/guides/vllm-0.34.0.html#next-h200-d128)使用 vLLM 0.34.0、TP2 / DP2 / EP4 和 `/v1/completions` 接口。也可用 Python 3.10+ 离线查询。
 
 ```bash
 python tools/recipes.py list --model Flash-Next --gpu H200 --cards 4 --scene d128

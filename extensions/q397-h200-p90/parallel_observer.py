@@ -89,5 +89,3 @@ class KVObserver:
             "physical_integer_admission": min(limits),
             "groups": groups,
         }
-
-

@@ -1,7 +1,0 @@
-{
-  "rows": 16,
-  "native_sha256": "6db88860051b08d077f88033664e4ad532b52d785003b0c0f569fd29fa78a6fc",
-  "overlay_sha256": "27d9faf0003bdaa2ba1da691aa7eb66449d279bf2be2af7d969fd03bba5716ed",
-  "candidate_sha256": "bbad36e98eeee83c41a9b9dfc2bda913393931df098b90bba6bca15ab1b5e89e",
-  "probe_sha256": "9f5985be62f7e6d340b17ea91d3736975d330684965f7d285b8b18588e8a3313"
-}
