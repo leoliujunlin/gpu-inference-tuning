@@ -56,19 +56,34 @@ class OfflineFlow(unittest.TestCase):
             self.assertEqual(catalog[key]["baseline"], "native-scoring")
         self.assertEqual(catalog["step-h200-p90"]["baseline"], "separate")
 
+    def test_optional_instrumentation_and_custom_inference(self):
+        catalog = recipes.catalog()
+        for group in recipes.guide_data()["groups"]:
+            for row in group["rows"]:
+                key, extra = row["id"], row["extra"]
+                self.assertNotIn("--worker-extension-cls", row["command"], key)
+                self.assertEqual(bool(catalog[key]["extension"]), bool(extra and extra["kind"] == "custom"), key)
+                self.assertEqual(bool(catalog[key].get("observation")), bool(extra and extra["kind"] == "observer"), key)
+        self.assertIn("--all2all-backend deepep_v2", recipes.command("ds-h20-p90"))
+        self.assertIsNone(catalog["next-h200-d128"]["extension"])
+        self.assertTrue(catalog["step-h200-p16"]["extension"])
+        self.assertTrue(catalog["q27-h200-p90"]["extension"])
+
     def test_chat_lookup_keeps_script_clean(self):
         key = "next-h20-d128"
         args = ["recipes.py", "list", "--model", "Flash-Next", "--gpu", "H20", "--cards", "4", "--scene", "d128"]
         with patch("sys.argv", args), patch("sys.stdout", new_callable=io.StringIO) as listing:
             recipes.main()
         self.assertEqual([line.split()[0] for line in listing.getvalue().splitlines()], [key])
-        self.assertIn("/v1/chat/completions", listing.getvalue())
+        self.assertIn("原生配置", listing.getvalue())
+        self.assertNotIn("/v1/", listing.getvalue())
         with patch("sys.argv", ["recipes.py", "show", key]), \
                 patch("sys.stdout", new_callable=io.StringIO) as script, \
                 patch("sys.stderr", new_callable=io.StringIO) as details:
             recipes.main()
         self.assertEqual(script.getvalue(), recipes.command(key))
         meta = json.loads(details.getvalue())
+        self.assertEqual(meta["interface"], "/v1/chat/completions")
         self.assertEqual(meta["version"], "0.33.0")
         self.assertIn("重测基线", meta["usage"])
 

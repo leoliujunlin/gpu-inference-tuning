@@ -14,8 +14,9 @@
     "pending": false,
     "model": "DeepSeek-V4.1-Flash-1017",
     "interface": "/v1/chat/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "ds-h200-p128": {
     "gpu": "H200",
@@ -32,8 +33,9 @@
     "pending": false,
     "model": "DeepSeek-V4.1-Flash-1017",
     "interface": "/v1/chat/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "ds-h200-p90": {
     "gpu": "H200",
@@ -51,8 +53,9 @@
     "pending": true,
     "model": "DeepSeek-V4.1-Flash-1017",
     "interface": "/v1/chat/completions",
-    "extension": "GPU Engram 与 EPLB 观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "GPU Engram 与 EPLB 观测"
   },
   "ds-h200-d16": {
     "gpu": "H200",
@@ -69,8 +72,9 @@
     "pending": false,
     "model": "DeepSeek-V4.1-Flash-1017",
     "interface": "/v1/chat/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "ds-h200-d128": {
     "gpu": "H200",
@@ -107,8 +111,9 @@
     "pending": false,
     "model": "DeepSeek-V4.1-Flash-1017",
     "interface": "/v1/chat/completions",
-    "extension": "主机 Engram 分片与 EPLB 观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "主机 Engram 分片与 EPLB 观测"
   },
   "ds-h20-p16": {
     "gpu": "H20",
@@ -123,8 +128,9 @@
     "pending": false,
     "model": "DeepSeek-V4.1-Flash-1017",
     "interface": "/v1/chat/completions",
-    "extension": "DP8 专项",
-    "baseline": "measured"
+    "extension": null,
+    "baseline": "measured",
+    "observation": "仅 DP8 对照使用"
   },
   "ds-h20-p128": {
     "gpu": "H20",
@@ -155,8 +161,9 @@
     "pending": false,
     "model": "DeepSeek-V4.1-Flash-1017",
     "interface": "/v1/chat/completions",
-    "extension": "DeepEP v2 与前缀观测",
-    "baseline": "separate"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "DeepEP v2 与前缀观测"
   },
   "ds-h20-d16": {
     "gpu": "H20",
@@ -171,8 +178,9 @@
     "pending": false,
     "model": "DeepSeek-V4.1-Flash-1017",
     "interface": "/v1/chat/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "ds-h20-d128": {
     "gpu": "H20",
@@ -251,8 +259,9 @@
     "pending": false,
     "model": "Qwen3.5-397B-A17B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "q397-h200-d128": {
     "gpu": "H200",
@@ -267,8 +276,9 @@
     "pending": false,
     "model": "Qwen3.5-397B-A17B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "q397-h20-p16": {
     "gpu": "H20",
@@ -331,8 +341,9 @@
     "pending": false,
     "model": "Qwen3.5-397B-A17B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "q397-h20-d128": {
     "gpu": "H20",
@@ -397,8 +408,9 @@
     "pending": false,
     "model": "Qwen3.6-35B-A3B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "q35-h200-d128": {
     "gpu": "H200",
@@ -413,8 +425,9 @@
     "pending": false,
     "model": "Qwen3.6-35B-A3B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "q35-h20-p16": {
     "gpu": "H20",
@@ -477,8 +490,9 @@
     "pending": false,
     "model": "Qwen3.6-35B-A3B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "q35-h20-d128": {
     "gpu": "H20",
@@ -493,8 +507,9 @@
     "pending": false,
     "model": "Qwen3.6-35B-A3B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "q27-h200-p16": {
     "gpu": "H200",
@@ -559,8 +574,9 @@
     "pending": false,
     "model": "Qwen3.8-27B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "q27-h200-d128": {
     "gpu": "H200",
@@ -575,8 +591,9 @@
     "pending": false,
     "model": "Qwen3.8-27B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "q27-h20-p90": {
     "gpu": "H20",
@@ -607,8 +624,9 @@
     "pending": false,
     "model": "Qwen3.8-27B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "q27-h20-d128": {
     "gpu": "H20",
@@ -623,8 +641,9 @@
     "pending": false,
     "model": "Qwen3.8-27B",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "next-h200-p90-4gpu": {
     "gpu": "H200",
@@ -639,8 +658,9 @@
     "pending": false,
     "model": "Qwen3.8-Flash-Next",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "next-h200-p16": {
     "gpu": "H200",
@@ -689,8 +709,9 @@
     "pending": false,
     "model": "Qwen3.8-Flash-Next",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "next-h200-d128": {
     "gpu": "H200",
@@ -707,8 +728,9 @@
     "pending": false,
     "model": "Qwen3.8-Flash-Next",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "next-h200-p90": {
     "gpu": "H200",
@@ -723,8 +745,9 @@
     "pending": false,
     "model": "Qwen3.8-Flash-Next",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "next-h20-p16": {
     "gpu": "H20",
@@ -787,8 +810,9 @@
     "pending": false,
     "model": "Qwen3.8-Flash-Next",
     "interface": "/v1/chat/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "next-h20-d128": {
     "gpu": "H20",
@@ -803,8 +827,9 @@
     "pending": false,
     "model": "Qwen3.8-Flash-Next",
     "interface": "/v1/chat/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "step-h200-p90": {
     "gpu": "H200",
@@ -869,8 +894,9 @@
     "pending": false,
     "model": "Step-5-Preview",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   },
   "step-h200-d128": {
     "gpu": "H200",
@@ -887,7 +913,8 @@
     "pending": false,
     "model": "Step-5-Preview",
     "interface": "/v1/completions",
-    "extension": "运行观测",
-    "baseline": "observer-removed"
+    "extension": null,
+    "baseline": "observer-removed",
+    "observation": "运行观测"
   }
 }

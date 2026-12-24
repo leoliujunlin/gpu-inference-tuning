@@ -23,7 +23,7 @@ description: 用于大模型 GPU 推理服务的配置检索、vLLM 或 SGLang �
 
 **读取现有单文件指南。** 在仓库根目录，可选用 `python tools/recipes.py list --model <关键词>` 和 `python tools/recipes.py show <id>` 读取本批基础命令。`tools/plan.py` 与 `tools/cache.py` 的限制只适用于[既有 vLLM 流程](../../../docs/workflow.md)。对 `vllm-0.34.0.html`，用文本解析 `script#records` 的 JSON，按 `models[row.model]` 和 `groups[].rows[]` 精确匹配 `gpu/cards/version/scene`，同时核对 `result.interface`、权重及扩展依赖。`p16/p128/p90/d16/d128` 分别对应两档纯P、128K 90% cache纯P 和两档纯D。仅取匹配行，避免将全部内嵌源码放入上下文。缺项明确给出最接近配置及其差异，不依据页面自动切换猜测。
 
-- `command` 是基础命令。含 `extra` 时核对 `extra.command`、`extra.archive` 和 `result` 归属。`baseResult` 有值时区分基础实测与专项对照，`pending` 表示待继续调优。需要算子代码时先查看 `extensions/<id>/`，也可用网页内嵌包。先校验 SHA-256，在独立本地目录审查依赖和启动器。
+- `command` 是框架原生命令。`extra.kind=observer` 表示可选观测。实测带观测时，不能声称移除后已复测同分。`extra.kind=custom` 时，`result` 对应扩展版，核对 `extra.command` 及启动器。原生对照值见 `nativeTps`，无值时勿沿用扩展成绩。若有 `baseResult`，它对应主推荐，`result` 与 `extra.control` 对应另列的 DP8 对照。`pending` 表示待继续调优。需要算子代码时先查看 `extensions/<id>/`，也可用网页内嵌包。先校验 SHA-256，在独立本地目录审查依赖和启动器。
 - 新版指南允许不同结构，按该指南说明读取。离线无法检索官方来源时，注明查阅范围和缺口。
 
 ## 用本轮观测决定下一轮

@@ -33,14 +33,18 @@ def material():
             check(re.fullmatch("[a-z0-9-]+", key) and key not in entries, key)
             entry = {k: row[k] for k in ("gpu", "cards", "scene", "version", "parallel", "path",
                                          "alias", "port", "notes", "pending")}
+            kind = extra["kind"] if extra else None
+            check(not extra or kind in {"observer", "custom"}, key)
             entry.update(model=data["models"][row["model"]], interface=row["result"]["interface"],
-                         extension=extra["name"] if extra else None,
+                         extension=extra["name"] if kind == "custom" else None,
                          baseline="separate" if row["alternate"] else "observer-removed" if extra else "measured")
-            if extra and not row["alternate"] and "step5_sm90_scores.py" in extra["files"]:
+            if kind == "observer":
+                entry["observation"] = extra["name"]
+            if kind == "custom" and not row["alternate"] and "step5_sm90_scores.py" in extra["files"]:
                 entry["baseline"] = "native-scoring"
             if row["baseResult"]:
                 entry["baseline"] = "measured"
-                entry["extension"] = "DP8 专项"
+                entry["observation"] = "仅 DP8 对照使用"
             entries[key] = entry
             check(isinstance(row["command"], str) and "vllm serve " in row["command"], key)
             if not extra:
@@ -126,8 +130,9 @@ def main():
                 continue
             if all(getattr(opts, k) is None or str(row[k]).lower() == getattr(opts, k).lower()
                    for k in ("scene", "gpu", "version", "cards")):
+                usage = "扩展实测" if row.get("extension") else "原生配置"
                 print(f"{key:28} {row['model']:26} {row['gpu']} × {row['cards']}   "
-                      f"{row['version']}  {row['parallel']}  {row.get('interface', '')}  {' '.join(row['notes'])}")
+                      f"{row['version']}  {row['parallel']}  {usage}  {' '.join(row['notes'])}")
 
 
 if __name__ == "__main__":

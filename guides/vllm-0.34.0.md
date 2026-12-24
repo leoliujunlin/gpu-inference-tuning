@@ -3,28 +3,28 @@
 先选 P 或 D 节点，再按模型和卡型选用基础命令。128K 指输入长度。
 
 - 默认使用 vLLM 0.34.0，例外随脚本标明。按命令中的路径挂载权重，按卡数分配可见 GPU，并检查监听地址和端口。
-- 基础版无需自定义扩展。涉及扩展时选用原生配置或去掉观测模块，复现实测推荐请用对应的完整启动环境。
+- 下方命令均使用框架原生参数，无需加载自定义代码。观测工具只用于核对执行后端、缓存和专家分布。
 - 每条脚本启动一个独立实例。跨节点 PD 需配置 KV 传输和路由，单机混部需另行验证。
 
 ## 各场景单卡吞吐（TPS）
 
-纯P 取全程逻辑输入，含命中的前缀。纯D 取原生稳态输出。表中使用实测推荐，含扩展的成绩请按网页复现。下方基础命令不含扩展。空位用 — 表示。
+纯P 取全程逻辑输入，含命中的前缀。纯D 取原生稳态输出。**†** 表示该成绩使用自定义扩展，具体依赖见网页。其余采用框架原生配置，部分实测带可选观测。— 表示未收录。
 
 | 模型 | GPU × 卡数 | 16K 纯P | 128K 纯P | 128K 90% cache纯P | 16K 纯D | 128K 纯D |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| DeepSeek-V4.1-Flash-1017 | H200 × 8 | 12,027.32 | 18,600.13 | 214,317.56 | 2,927.79 | 3,127.79 |
+| DeepSeek-V4.1-Flash-1017 | H200 × 8 | 12,027.32 | 18,600.13 | 214,317.56 | 2,927.79 | 3,127.79 † |
 | DeepSeek-V4.1-Flash-1017（对照） | H200 × 4 | — | — | 231,523.29 | — | — |
-| DeepSeek-V4.1-Flash-1017 | H20 × 8 | 4,029.97 | 5,320.05 | 46,036.28 | 1,456.80 | 1,754.85 |
-| Qwen3.5-397B-A17B | H200 × 8 | 7,965.55 | 5,669.30 | 61,736.93 | 1,945.09 | 1,582.30 |
-| Qwen3.5-397B-A17B | H20 × 8 | 3,596.07 | 2,215.91 | 16,133.63 | 953.61 | 676.12 |
-| Qwen3.6-35B-A3B | H200 × 1 | 73,706.44 | — | 245,531.92 | 13,585.28 | 1,396.35 |
+| DeepSeek-V4.1-Flash-1017 | H20 × 8 | 4,029.97 | 5,320.05 | 46,036.28 | 1,456.80 | 1,754.85 † |
+| Qwen3.5-397B-A17B | H200 × 8 | 7,965.55 | 5,669.30 | 61,736.93 † | 1,945.09 | 1,582.30 |
+| Qwen3.5-397B-A17B | H20 × 8 | 3,596.07 | 2,215.91 | 16,133.63 | 953.61 | 676.12 † |
+| Qwen3.6-35B-A3B | H200 × 1 | 73,706.44 | — | 245,531.92 † | 13,585.28 | 1,396.35 |
 | Qwen3.6-35B-A3B | H20 × 1 | 32,095.51 | 15,508.01 | 97,602.10 | 6,015.59 | 2,077.48 |
-| Qwen3.8-27B | H200 × 1 | 11,343.30 | 10,792.00 | 80,778.89 | 3,723.77 | 928.18 |
+| Qwen3.8-27B | H200 × 1 | 11,343.30 | 10,792.00 | 80,778.89 † | 3,723.77 | 928.18 |
 | Qwen3.8-27B | H20 × 1 | — | — | 26,033.72 | 2,169.54 | 681.56 |
 | Qwen3.8-Flash-Next | H200 × 4 | 19,857.11 | 19,528.08 | 183,539.40 | 3,451.06 | 2,363.90 |
 | Qwen3.8-Flash-Next | H200 × 8 | — | — | 148,628.06 | — | — |
 | Qwen3.8-Flash-Next | H20 × 4 | 6,140.44 | 7,677.28 | 80,658.97 | 1,653.05 | 1,393.45 |
-| Step-5-Preview | H200 × 8 | 5,211.94 | 4,876.21 | 43,757.29 | 607.29 | 323.12 |
+| Step-5-Preview | H200 × 8 | 5,211.94 † | 4,876.21 † | 43,757.29 † | 607.29 | 323.12 |
 
 H200 使用官方 vLLM 0.34.0。H20 的 Flash-Next 纯D 沿用 0.33.0。DeepSeek H20 的 16K 纯P 取 TP8。
 
@@ -75,22 +75,23 @@ VLLM_USE_V2_MODEL_RUNNER=1 VLLM_USE_DEEP_GEMM=1 VLLM_MOE_USE_DEEP_GEMM=1 \
   --eplb-config '{"num_redundant_experts":0,"window_size":12,"step_interval":128,"use_async":false,"communicator":"torch_nccl","log_balancedness":true,"log_balancedness_interval":8}'
 ```
 
-**H20 × 8** · TP1/DP8/EP8 · 复现表中成绩需使用网页「DeepEP v2 与前缀观测」复现包
+**H20 × 8** · TP1/DP8/EP8
 
 ```bash
-VLLM_USE_V2_MODEL_RUNNER=1 VLLM_ENGINE_READY_TIMEOUT_S=2700 \
+VLLM_USE_V2_MODEL_RUNNER=1 VLLM_ENGINE_READY_TIMEOUT_S=2700 VLLM_DEEPEP_V2_ALLOW_HYBRID_MODE=1 \
+  EP_DISABLE_GIN=1 \
   vllm serve /models/model \
   --served-model-name v41 --host 127.0.0.1 --port 28419 --trust-remote-code --language-model-only \
   --tokenizer-mode deepseek_v41 --tensor-parallel-size 1 --data-parallel-size 8 \
-  --enable-expert-parallel --all2all-backend allgather_reducescatter --kv-cache-dtype fp8 \
+  --enable-expert-parallel --all2all-backend deepep_v2 --kv-cache-dtype fp8 \
   --gpu-memory-utilization 0.92 --max-model-len 133120 --max-num-batched-tokens 28672 \
   --max-num-seqs 32 --enable-chunked-prefill --async-scheduling --enable-prefix-caching \
-  --swa-bounded-replay --compilation-config '{"cudagraph_mode": "FULL_AND_PIECEWISE"}'
+  --swa-bounded-replay --compilation-config '{"cudagraph_mode": "NONE"}' --enforce-eager
 ```
 
 ### Qwen3.5-397B-A17B
 
-**H200 × 8** · TP2/PP4/EP2 · 表中成绩对应TP1/PP8，需使用网页「连续 BF16 KV 与 FA3」复现包
+**H200 × 8** · TP2/PP4/EP2 · 原生对照 52,013.79 TPS/卡 · † TP1/PP8 · 表中成绩使用「连续 BF16 KV 与 FA3」
 
 ```bash
 vllm serve /home/weight/Qwen3.5-397B-A17B-FP8 \
@@ -111,7 +112,7 @@ vllm serve /home/weight/Qwen3.5-397B-A17B-FP8 \
 
 ### Qwen3.6-35B-A3B
 
-**H200 × 1** · TP1 · 复现表中成绩需使用网页「连续 BF16 KV 与 FA3」复现包 · 待继续调优后更新
+**H200 × 1** · TP1 · 原生对照 230,058.55 TPS/卡 · † 表中成绩使用「连续 BF16 KV 与 FA3」 · 待继续调优后更新
 
 ```bash
 vllm serve /home/weight/Qwen3.6-35B-A3B-FP8 \
@@ -133,7 +134,7 @@ OMP_NUM_THREADS=4 MAX_JOBS=4 TORCHINDUCTOR_COMPILE_THREADS=3 \
 
 ### Qwen3.8-27B
 
-**H200 × 1** · TP1 · 复现表中成绩需使用网页「连续 BF16 KV 与 FA3」复现包 · 待继续调优后更新
+**H200 × 1** · TP1 · 原生对照 76,530.69 TPS/卡 · † 表中成绩使用「连续 BF16 KV 与 FA3」 · 待继续调优后更新
 
 ```bash
 vllm serve /home/weight/Qwen3.8-27B \
@@ -197,7 +198,7 @@ VLLM_ENGINE_READY_TIMEOUT_S=1800 VLLM_USE_RUST_FRONTEND=1 OMP_NUM_THREADS=8 \
 
 ### Step-5-Preview
 
-**H200 × 8** · TP2/PP4/EP2 · 基础命令使用原生打分。复现单卡 43,757.29 TPS 需在离线指南选择「实测推荐」，加载 SM90 合并打分内核，四级流水各 23 层，批预算改为 16,384
+**H200 × 8** · TP2/PP4/EP2 · 原生对照 29,389.14 TPS/卡 · † 表中成绩使用「SM90 合并打分内核」
 
 ```bash
 VLLM_PP_LAYER_PARTITION=24,25,25,18 \
@@ -215,7 +216,7 @@ VLLM_PP_LAYER_PARTITION=24,25,25,18 \
 
 ### DeepSeek-V4.1-Flash-1017
 
-**H200 × 8** · TP1/DP8/EP8 · 复现表中成绩需使用网页「静态专家布局与逐行掩码」复现包 · 共享内存 64 GiB · 待继续调优后更新
+**H200 × 8** · TP1/DP8/EP8 · 原生对照 3,068.73 TPS/卡 · † 表中成绩使用「静态专家布局与逐行掩码」 · 共享内存 64 GiB · 待继续调优后更新
 
 ```bash
 VLLM_USE_V2_MODEL_RUNNER=1 VLLM_USE_DEEP_GEMM=1 VLLM_MOE_USE_DEEP_GEMM=1 \
@@ -233,7 +234,7 @@ VLLM_USE_V2_MODEL_RUNNER=1 VLLM_USE_DEEP_GEMM=1 VLLM_MOE_USE_DEEP_GEMM=1 \
   --attention-backend FLASHMLA_SPARSE_DSV41 --renderer-num-workers 4
 ```
 
-**H20 × 8** · TP1/DP8/EP8 · 复现表中成绩需使用网页「校准后重排专家」复现包
+**H20 × 8** · TP1/DP8/EP8 · 原生对照 1,603.63 TPS/卡 · † 表中成绩使用「校准后重排专家」
 
 ```bash
 VLLM_USE_V2_MODEL_RUNNER=1 VLLM_ENGINE_READY_TIMEOUT_S=2700 VLLM_HUMMING_MOE_GEMM_TYPE=indexed \
@@ -265,7 +266,7 @@ vllm serve /home/weight/Qwen3.5-397B-A17B-FP8 \
   --renderer-num-workers 4 --attention-backend FLASHINFER
 ```
 
-**H20 × 8** · TP1/DP8/EP8 · 表中成绩对应TP2/DP4/EP8，需使用网页「专家重排与布局冻结」复现包
+**H20 × 8** · TP1/DP8/EP8 · 原生对照 550.18 TPS/卡 · † TP2/DP4/EP8 · 表中成绩使用「专家重排与布局冻结」
 
 ```bash
 VLLM_HUMMING_MOE_GEMM_TYPE=indexed \
