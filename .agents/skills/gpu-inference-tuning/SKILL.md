@@ -9,7 +9,7 @@ description: 用于大模型 GPU 推理服务的配置检索、vLLM 或 SGLang �
 
 ## 确定本次目标
 
-- 只查历史配置时直接查指南，提供匹配条件、实际版本、基础命令和扩展依赖。分析日志时先核实比较口径和证据，不要求机器权限。
+- 只查历史配置时直接查指南，提供匹配条件、实际版本、对应实测轮的命令和扩展依赖。分析日志时先核实比较口径和证据，不要求机器权限。
 - 实测前一次列出已知项和待确认的默认项。包括目标机别名、独占或共享、获准卡号与时段、模型和权重、引擎版本、接口、场景、时延统计和门槛、吞吐目标、预算与输出位置。权重默认在 `/home/weight` 下查找。先用已有信息，用户只需补缺和确认仍未定的默认值。
 - [测量与交付](references/measurement.md)中的长度、命中率、时延档、请求量和轮数都是候选值。用户本次输入优先。新模型、新场景、新指标可直接定义，记录与历史的差异，按本次口径验证。不要要求填固定 JSON、使用特定客户端或先适配旧脚本。
 - 只用已授权连接，现场核实进程、服务归属、任务和轮次、端口、容器、卡号及剩余时间。共享机器需有隔离资源和独立服务。服务身份或授权不清时停在离线准备。不得清理他人缓存、打断已发出的请求或自行恢复暂停任务。
@@ -21,9 +21,10 @@ description: 用于大模型 GPU 推理服务的配置检索、vLLM 或 SGLang �
 3. 查不到同角色方案，或要落实为可运行的 GPU 命令时，查 [vLLM Recipes](https://recipes.vllm.ai/)、[vLLM 文档](https://docs.vllm.ai/en/latest/) 或 [SGLang Cookbook](https://docs.sglang.io/cookbook/intro) 与[引擎文档](https://docs.sglang.io/)。按框架版本、模型 ID、GPU 代际检索，继续看对应发布标签、官方示例和模型卡。区分官方建议、历史实测和待验证推断。入口页用于检索。将实际采用的版本标签或提交号、章节链接、查阅日期、原始参数与迁移理由记入本地实验报告。优先选择直接匹配的 GPU 实现，避免为重复思路消耗机时。
 4. 未找到配方时，从模型配置识别稠密或 MoE、注意力与 KV 分组、滑窗或循环状态、推测能力、权重格式。估算权重、工作区、图和缓存余量。用目标版本实际帮助与启动日志确认可用参数、执行后端和回退。给出最可能成功的一个布局及一项有证据的备选。合部命令可用于验通，纯P、纯D 和端到端需各自测量。
 
-**读取现有单文件指南。** 在仓库根目录，可选用 `python tools/recipes.py list --model <关键词>` 和 `python tools/recipes.py show <id>` 读取本批基础命令。`tools/plan.py` 与 `tools/cache.py` 的限制只适用于[既有 vLLM 流程](../../../docs/workflow.md)。对 `vllm-0.34.0.html`，用文本解析 `script#records` 的 JSON，按 `models[row.model]` 和 `groups[].rows[]` 精确匹配 `gpu/cards/version/scene`，同时核对 `result.interface`、权重及扩展依赖。`p16/p128/p90/d16/d128` 分别对应两档纯P、128K 90% cache纯P 和两档纯D。仅取匹配行，避免将全部内嵌源码放入上下文。缺项明确给出最接近配置及其差异，不依据页面自动切换猜测。
+**读取现有单文件指南。** 在仓库根目录，可选用 `python tools/recipes.py list --model <关键词>` 和 `python tools/recipes.py show <id>` 读取推荐命令。若输出含 `launcher`，核对启动器和校准步骤。`show <id> --baseline` 可单独查看基线。`tools/plan.py` 与 `tools/cache.py` 的限制只适用于[既有 vLLM 流程](../../../docs/workflow.md)。对 `vllm-0.34.0.html`，用文本解析 `script#records` 的 JSON，按 `models[row.model]` 和 `groups[].rows[]` 精确匹配 `gpu/cards/version/scene`，同时核对 `result.interface`、权重及扩展依赖。`p16/p128/p90/d16/d128` 分别对应两档纯P、128K 90% cache纯P 和两档纯D。仅取匹配行，避免将全部内嵌源码放入上下文。缺项明确给出最接近配置及其差异，不依据页面自动切换猜测。
 
-- `command` 是框架原生命令。`extra.kind=observer` 表示可选观测。实测带观测时，不能声称移除后已复测同分。`extra.kind=custom` 时，`result` 对应扩展版，核对 `extra.command` 及启动器。原生对照值见 `nativeTps`，无值时勿沿用扩展成绩。若有 `baseResult`，它对应主推荐，`result` 与 `extra.control` 对应另列的 DP8 对照。`pending` 表示待继续调优。需要算子代码时先查看 `extensions/<id>/`，也可用网页内嵌包。先校验 SHA-256，在独立本地目录审查依赖和启动器。
+- 把成绩、并行布局和启动命令一起取出。有 `baseResult` 时选 `baseResult` 与顶层 `command`，其余为 DP8 对照。否则选 `result` 与 `extra.command`，无 `extra` 时取顶层 `command`。`pending` 表示待继续调优。
+- `extra.kind=observer` 仅作观测，省略后不能声称已复测同分。`custom` 需加载扩展，含命令相同却通过启动器替换内核的情况。`nativeTps` 仅用于对照。按需查看 `extensions/<id>/` 或内嵌包，校验 SHA-256，独立审查依赖和启动器。
 - 新版指南允许不同结构，按该指南说明读取。离线无法检索官方来源时，注明查阅范围和缺口。
 
 ## 用本轮观测决定下一轮

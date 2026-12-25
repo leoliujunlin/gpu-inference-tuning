@@ -61,6 +61,9 @@ def material():
                     check(sha256(value).hexdigest().startswith(ref) and value.decode() == data["sources"][ref], name)
                     if name in sums:
                         check(sha256(value).hexdigest() == sums[name], name)
+                    if name == "start.sh":
+                        check(value.decode("utf-8").rstrip().endswith(extra["command"].rstrip()),
+                              f"启动器与实测命令不一致 {key}")
                     if name.endswith(".py"):
                         compile(value, name, "exec")
                     output[f"extensions/{key}/{name}"] = value
@@ -88,17 +91,37 @@ def catalog():
     return result
 
 
+def launches(*, baseline=False):
+    """Use the measured command, except for the separate DP8 comparison to TP8."""
+    return {
+        row["id"]: row if baseline or row["baseResult"] or not row["extra"] else row["extra"]
+        for group in guide_data()["groups"] for row in group["rows"]
+    }
+
+
+def lookup(key, *, baseline=False):
+    meta = catalog().get(key)
+    check(meta is not None, f"未知配方 {key}")
+    selected = launches(baseline=baseline).get(key)
+    if selected is None:
+        addition = ROOT / "recipes/additions" / (key + ".sh")
+        check(addition.is_file(), f"指南中找不到 {key}，请核对索引")
+        return addition.read_text(encoding="utf-8"), meta
+    if not baseline:
+        meta.pop("baseline", None)
+        if selected.get("baseResult"):
+            meta.pop("observation", None)
+        if selected.get("kind"):
+            meta.update({k: selected[k] for k in ("parallel", "alias", "port", "path")})
+            meta["launcher"] = f"extensions/{key}/start.sh"
+            if selected["steps"]:
+                meta["steps"] = selected["steps"]
+    return "#!/usr/bin/env bash\nset -euo pipefail\n" + selected["command"] + "\n", meta
+
+
 def command(key):
-    """Read the exact base command from the guide. Do not write a script to the checkout."""
-    check(key in catalog(), f"未知配方 {key}")
-    for group in guide_data()["groups"]:
-        for row in group["rows"]:
-            if row["id"] == key:
-                return "#!/usr/bin/env bash\nset -euo pipefail\n" + row["command"] + "\n"
-    # Optional standalone additions from before the guide was published.
-    addition = ROOT / "recipes/additions" / (key + ".sh")
-    check(addition.is_file(), f"指南中找不到 {key}，请核对索引")
-    return addition.read_text(encoding="utf-8")
+    """Keep the standalone baseline for the fixed-workload planner."""
+    return lookup(key, baseline=True)[0]
 
 
 def main():
@@ -109,6 +132,7 @@ def main():
         ls.add_argument("--" + field)
     show = sub.add_parser("show")
     show.add_argument("id")
+    show.add_argument("--baseline", action="store_true", help="取独立基线命令，默认取实测推荐命令")
     sub.add_parser("verify")
     sub.add_parser("extract", help="仅补齐索引和扩展包，不创建基础脚本或覆盖已有文件")
     opts = cli.parse_args()
@@ -116,8 +140,7 @@ def main():
         sync(opts.action == "extract")
     elif opts.action == "show":
         import sys
-        script = command(opts.id)
-        meta = catalog()[opts.id]
+        script, meta = lookup(opts.id, baseline=opts.baseline)
         if meta.get("interface") == "/v1/chat/completions":
             meta["usage"] = "历史测量使用 Chat。定长工具只支持 /v1/completions，切换接口需重测基线。见 docs/aisbench.md"
         elif meta.get("baseline") == "native-scoring":
@@ -125,14 +148,16 @@ def main():
         print(json.dumps(meta, ensure_ascii=False, indent=2), file=sys.stderr)
         print(script, end="")
     else:
+        selected = launches()
         for key, row in catalog().items():
             if opts.model and opts.model.lower() not in row["model"].lower():
                 continue
             if all(getattr(opts, k) is None or str(row[k]).lower() == getattr(opts, k).lower()
                    for k in ("scene", "gpu", "version", "cards")):
-                usage = "扩展实测" if row.get("extension") else "原生配置"
+                parallel = selected.get(key, row)["parallel"]
+                extra = row.get("extension") or ""
                 print(f"{key:28} {row['model']:26} {row['gpu']} × {row['cards']}   "
-                      f"{row['version']}  {row['parallel']}  {usage}  {' '.join(row['notes'])}")
+                      f"{row['version']}  {parallel}  {extra}  {' '.join(row['notes'])}".rstrip())
 
 
 if __name__ == "__main__":

@@ -58,7 +58,7 @@ nvidia-smi
 nvidia-smi topo -m
 ss -ltnp
 vllm --version
-python tools/recipes.py show next-h200-d128 > work/serve.sh
+python tools/recipes.py show next-h200-d128 --baseline > work/serve.sh
 ```
 
 阅读命令后核对 TP × DP × PP、显存、端口、别名、前缀粒度、模型配置和可选模块。按既有运行方式启动独立进程，示例为在已分配 GPU 的容器内，从独立终端执行 `bash work/serve.sh > work/service.log 2>&1`。每次启动用新日志。禁止在正在使用的端口重启，先确认服务归属。等模型加载完成，检查 `/v1/models`、`/metrics` 和启动日志中的实际后端与各 DP 容量。

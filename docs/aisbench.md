@@ -6,7 +6,7 @@
 
 ## 如果历史记录是 Chat
 
-`recipes.py list` 和网页都标明实测接口。遇到 `/v1/chat/completions`，先核对历史镜像、模板、分词器和流式设置。可从 [AISBench 的 VLLMCustomAPIChat 示例](https://github.com/AISBench/benchmark/blob/272dfb716de341ddaef8991cfbb6c1c882b8ff29/ais_bench/configs/api_examples/demo_infer_vllm_api.py) 选取与本机版本兼容的客户端，用原始消息试发一条，核验模板展开后的输入长度、输出和缓存命中，再按[测量约定](../.agents/skills/gpu-inference-tuning/references/measurement.md)单独组织测试。示例只提供接口用法。模板、语料或接口改变时重建基线，历史成绩单列。
+用 `python tools/recipes.py show <id>` 查看元数据中的 `interface`。遇到 `/v1/chat/completions`，先核对历史镜像、模板、分词器和流式设置。可从 [AISBench 的 VLLMCustomAPIChat 示例](https://github.com/AISBench/benchmark/blob/272dfb716de341ddaef8991cfbb6c1c882b8ff29/ais_bench/configs/api_examples/demo_infer_vllm_api.py) 选取与本机版本兼容的客户端，用原始消息试发一条，核验模板展开后的输入长度、输出和缓存命中，再按[测量约定](../.agents/skills/gpu-inference-tuning/references/measurement.md)单独组织测试。示例只提供接口用法。模板、语料或接口改变时重建基线，历史成绩单列。
 
 ## 核对客户端
 

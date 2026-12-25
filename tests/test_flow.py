@@ -69,19 +69,42 @@ class OfflineFlow(unittest.TestCase):
         self.assertTrue(catalog["step-h200-p16"]["extension"])
         self.assertTrue(catalog["q27-h200-p90"]["extension"])
 
+    def test_measured_commands_match_results_and_keep_separate_baselines(self):
+        measured, base = recipes.launches(), recipes.launches(baseline=True)
+        for key, row in base.items():
+            expected = row if row["baseResult"] else row["extra"] or row
+            self.assertEqual(measured[key]["command"], expected["command"], key)
+            self.assertEqual(measured[key]["parallel"], expected["parallel"], key)
+        for key in ("q397-h200-p90", "q397-h20-d128", "step-h200-p16", "next-h200-d128"):
+            script, meta = recipes.lookup(key)
+            self.assertEqual(meta["launcher"], f"extensions/{key}/start.sh")
+            self.assertEqual(meta["parallel"], base[key]["extra"]["parallel"])
+            self.assertEqual(script.splitlines()[2:], base[key]["extra"]["command"].splitlines())
+        script, info = recipes.lookup("ds-h20-p16")
+        self.assertNotIn("launcher", info)
+        self.assertNotIn("observation", info)
+        self.assertEqual(script, recipes.command("ds-h20-p16"))
+        with patch("sys.argv", ["recipes.py", "show", "next-h200-d128", "--baseline"]), \
+                patch("sys.stdout", new_callable=io.StringIO) as script, patch("sys.stderr", io.StringIO()):
+            recipes.main()
+        self.assertEqual(script.getvalue(), recipes.command("next-h200-d128"))
+        self.assertNotIn("--worker-extension-cls", script.getvalue())
+
     def test_chat_lookup_keeps_script_clean(self):
         key = "next-h20-d128"
         args = ["recipes.py", "list", "--model", "Flash-Next", "--gpu", "H20", "--cards", "4", "--scene", "d128"]
         with patch("sys.argv", args), patch("sys.stdout", new_callable=io.StringIO) as listing:
             recipes.main()
         self.assertEqual([line.split()[0] for line in listing.getvalue().splitlines()], [key])
-        self.assertIn("原生配置", listing.getvalue())
+        self.assertIn("TP2/DP2/EP4", listing.getvalue())
+        self.assertNotIn("原生配置", listing.getvalue())
         self.assertNotIn("/v1/", listing.getvalue())
         with patch("sys.argv", ["recipes.py", "show", key]), \
                 patch("sys.stdout", new_callable=io.StringIO) as script, \
                 patch("sys.stderr", new_callable=io.StringIO) as details:
             recipes.main()
-        self.assertEqual(script.getvalue(), recipes.command(key))
+        self.assertEqual(script.getvalue(), recipes.lookup(key)[0])
+        self.assertIn("--worker-extension-cls", script.getvalue())
         meta = json.loads(details.getvalue())
         self.assertEqual(meta["interface"], "/v1/chat/completions")
         self.assertEqual(meta["version"], "0.33.0")

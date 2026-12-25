@@ -38,12 +38,12 @@
 
 1. 核对 `models`、`intros` 与 `groups[].rows[]` 的模型键、分组和唯一 ID。更新场景、版本、卡数、依赖、参数说明及实测数据。先用已有同类条目作样例，核对 `command`、`result`、`baseResult`、`alternate` 和 `extra` 的对应关系。按实际代码区分只做观测的 `extra.kind=observer` 和改变计算、布局或调度的 `custom`。同一条启动命令也可能加载不同内核。不要手工拼测量窗口或借用相似记录。
 2. 源码修改只针对对应包。更新 `checksums.json`、ZIP、`extra.files`、`sources`、`extra.archive`、`extra.digest` 和 `extra.size`。共享源码按内容引用，保留其他记录依赖的旧版本。核对 ZIP 文件列表、逐文件摘要及解包后源码。检查包内路径、开发模式、网络暴露、镜像兼容与数值回归。校准或本机 RPC 只用于隔离的实验进程。
-3. 验证离线打开、按模型及卡数切换、复制命令和扩展包下载。对照网页真实选中项，缺失场景可能自动落到相近配置。同步 Markdown 覆盖范围内的基础命令。超出原结构的新引擎可单独成篇。
+3. 验证离线打开、按模型及卡数切换、复制命令和扩展包下载。对照网页真实选中项，缺失场景可能自动落到相近配置。网页默认命令、`recipes.py show` 和 Markdown 覆盖的命令应与同一推荐轮一致，切换对照时同步切换并行配置与成绩。超出原结构的新引擎可单独成篇。
 4. [在线指南](https://leoliujunlin.github.io/gpu-inference-tuning/)由 GitHub Pages 从 `main` 根目录发布。更新原 HTML 即可同步在线和离线内容。切换默认版本时一并更新 `index.html` 和 `README.md` 的链接，保留旧版直达地址。推送前检查历史、网页数据与解压后的代码，部署完成后匿名打开首页、指定配置和下载链接。
 
 ## 已有 vLLM 快照的兼容性
 
-`recipes/catalog.json` 是旧工具使用的元数据索引。`show` 和 `plan.py` 从网页读取基础命令，`extract` 仅补齐缺失索引和展开包。不要批量导出 `recipes/*.sh`。单次修改直接导出到本地 `work/serve.sh`，再通过 `--serve` 使用。
+`recipes/catalog.json` 是旧工具使用的元数据索引。`show` 默认读取网页推荐轮的命令和启动器路径。`show <id> --baseline` 和 `plan.py` 读取独立的基线命令。`extract` 仅补齐缺失索引和展开包。不要批量导出 `recipes/*.sh`。单次修改直接导出到本地 `work/serve.sh`，再通过 `--serve` 使用。
 
 更新这一版 HTML 后，比较 `tools.recipes.material()` 返回的相对路径和文件内容，只同步实际修改的索引或扩展。若在 `extensions/` 开发，先核对模块依赖、启动器和数值结果，再更新网页中的对应包。在仓库根目录用 Python 3.10+ 执行离线检查。新增其他框架的指南无需接入这一套工具。
 
