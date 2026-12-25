@@ -1,15 +1,15 @@
 # vLLM 0.34.0 · H200 / H20 推荐启动脚本
 
-按模型、卡型、卡数和场景选取最高达标单卡吞吐对应的启动命令。下方列出 128K 的 P、D 节点脚本，完整场景见离线网页。
+按模型、卡型、卡数和场景保留最高达标单卡吞吐的配置。下方列出 128K 的 P、D 节点脚本，完整场景见离线网页。
 
 - 默认使用 vLLM 0.34.0，例外随脚本标明。按命令中的路径挂载权重，按卡数分配可见 GPU，并检查监听地址和端口。
-- 标有 **†** 或含 `--worker-extension-cls` 的命令，请从网页下载对应包并执行 `start.sh`。有校准步骤时按提示完成。
-- 未标 **†** 时，可省略仅用于观测的 `--worker-extension-cls` 及其值。观测开销未单独测量。
+- 默认可直接执行 `vllm serve`。仅用于观测的参数已移除，表中保留原测成绩，观测开销未单独测量。
+- **† 需自定义代码**。请在仓库根目录执行对应的 `start.sh`，或从网页下载优化代码并按提示启动。仅复制 `vllm serve` 无法加载完整优化。
 - 每条脚本启动一个独立实例。跨节点 PD 需配置 KV 传输和路由，单机混部需另行验证。
 
 ## 各场景单卡吞吐（TPS）
 
-纯P 取全程输入，含命中的前缀。纯D 取稳态输出。**†** 表示需加载指定扩展。— 表示未收录。
+纯P 取全程输入，含命中的前缀。纯D 取稳态输出。— 表示未收录。
 
 | 模型 | GPU × 卡数 | 16K 纯P | 128K 纯P | 128K 90% cache纯P | 16K 纯D | 128K 纯D |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -52,9 +52,8 @@ VLLM_USE_V2_MODEL_RUNNER=1 VLLM_USE_DEEP_GEMM=1 VLLM_MOE_USE_DEEP_GEMM=1 \
   --language-model-only --tokenizer-mode deepseek_v41 --data-parallel-size 8 --tensor-parallel-size 1 \
   --enable-expert-parallel --all2all-backend allgather_reducescatter --kv-cache-dtype fp8 \
   --gpu-memory-utilization 0.88 --max-model-len 1048576 --max-num-batched-tokens 26624 \
-  --max-num-seqs 32 --enable-chunked-prefill --async-scheduling \
-  --worker-extension-cls h200_dec13_pe.PrefillWorker --swa-bounded-replay --enable-prefix-caching \
-  --compilation-config '{"cudagraph_mode":"FULL_AND_PIECEWISE"}' \
+  --max-num-seqs 32 --enable-chunked-prefill --async-scheduling --swa-bounded-replay \
+  --enable-prefix-caching --compilation-config '{"cudagraph_mode":"FULL_AND_PIECEWISE"}' \
   --engram-config '{"cpu_offload":false,"embedding_across_dp":true,"dp_shared_memory":false}' \
   --renderer-num-workers 4 --enable-eplb \
   --eplb-config '{"num_redundant_experts":0,"window_size":12,"step_interval":128,"use_async":false,"communicator":"torch_nccl","log_balancedness":true,"log_balancedness_interval":8}'
@@ -70,8 +69,7 @@ VLLM_USE_V2_MODEL_RUNNER=1 VLLM_USE_DEEP_GEMM=1 VLLM_MOE_USE_DEEP_GEMM=1 \
   --language-model-only --tokenizer-mode deepseek_v41 --data-parallel-size 4 --tensor-parallel-size 1 \
   --enable-expert-parallel --all2all-backend allgather_reducescatter --kv-cache-dtype fp8 \
   --gpu-memory-utilization 0.88 --max-model-len 1048576 --max-num-batched-tokens 26624 \
-  --max-num-seqs 32 --enable-chunked-prefill --async-scheduling \
-  --worker-extension-cls ds41_dp4_observer.HostPrefillWorker --swa-bounded-replay \
+  --max-num-seqs 32 --enable-chunked-prefill --async-scheduling --swa-bounded-replay \
   --enable-prefix-caching --compilation-config '{"cudagraph_mode":"FULL_AND_PIECEWISE"}' \
   --engram-config '{"cpu_offload":true,"embedding_across_dp":true,"dp_shared_memory":false}' \
   --renderer-num-workers 4 --enable-eplb \
@@ -89,13 +87,14 @@ VLLM_USE_V2_MODEL_RUNNER=1 VLLM_ENGINE_READY_TIMEOUT_S=2700 VLLM_DEEPEP_V2_ALLOW
   --enable-expert-parallel --all2all-backend deepep_v2 --kv-cache-dtype fp8 \
   --gpu-memory-utilization 0.92 --max-model-len 133120 --max-num-batched-tokens 28672 \
   --max-num-seqs 32 --enable-chunked-prefill --async-scheduling --enable-prefix-caching \
-  --swa-bounded-replay --compilation-config '{"cudagraph_mode": "NONE"}' \
-  --worker-extension-cls cache_p_probe.CachePObserver --enforce-eager
+  --swa-bounded-replay --compilation-config '{"cudagraph_mode": "NONE"}' --enforce-eager
 ```
 
 ### Qwen3.5-397B-A17B
 
-**H200 × 8** · TP1/PP8 · † 连续 BF16 KV 与 FA3
+**H200 × 8** · TP1/PP8 · **† 需自定义代码** · 连续 BF16 KV 与 FA3
+
+从仓库根目录执行 `bash extensions/q397-h200-p90/start.sh`。下方为原测命令，仅供核对参数。
 
 ```bash
 VLLM_DEEP_GEMM_WARMUP=skip \
@@ -119,7 +118,9 @@ vllm serve /home/weight/Qwen3.5-397B-A17B-FP8 \
 
 ### Qwen3.6-35B-A3B
 
-**H200 × 1** · TP1 · † 连续 BF16 KV 与 FA3 · 待继续调优后更新
+**H200 × 1** · TP1 · **† 需自定义代码** · 连续 BF16 KV 与 FA3 · 待继续调优后更新
+
+从仓库根目录执行 `bash extensions/q35-h200-p90/start.sh`。下方为原测命令，仅供核对参数。
 
 ```bash
 VLLM_DEEP_GEMM_WARMUP=skip \
@@ -143,7 +144,9 @@ OMP_NUM_THREADS=4 MAX_JOBS=4 TORCHINDUCTOR_COMPILE_THREADS=3 \
 
 ### Qwen3.8-27B
 
-**H200 × 1** · TP1 · † 连续 BF16 KV 与 FA3 · 待继续调优后更新
+**H200 × 1** · TP1 · **† 需自定义代码** · 连续 BF16 KV 与 FA3 · 待继续调优后更新
+
+从仓库根目录执行 `bash extensions/q27-h200-p90/start.sh`。下方为原测命令，仅供核对参数。
 
 ```bash
 vllm serve /home/weight/Qwen3.8-27B \
@@ -173,14 +176,13 @@ OMP_NUM_THREADS=8 \
   vllm serve /home/weight/Qwen3.8-Flash-Next-FP8 \
   --host 127.0.0.1 --port 18425 --served-model-name qwen38-flash-next-fp8 --tensor-parallel-size 2 \
   --data-parallel-size 2 --max-model-len 133120 --enable-prefix-caching --enable-expert-parallel \
-  --api-server-count 1 --worker-extension-cls parallel_observer.KVObserver \
-  --max-num-batched-tokens 18432 --max-num-seqs 64 --gpu-memory-utilization 0.85 \
+  --api-server-count 1 --max-num-batched-tokens 18432 --max-num-seqs 64 --gpu-memory-utilization 0.85 \
   --prefix-match-unit 64 --kv-cache-dtype fp8 --data-parallel-rpc-port 19225 --moe-backend triton \
   --attention-config.indexer_kv_dtype fp8
 ```
 
-- **H200 四卡 128K 纯P**　移除 `--enable-prefix-caching`，移除 `--worker-extension-cls`，移除 `--prefix-match-unit`，添加 `--no-enable-prefix-caching`，其余参数不变。
-- **H200 四卡 16K 纯P**　移除 `--enable-prefix-caching`，移除 `--worker-extension-cls`，移除 `--prefix-match-unit`，添加 `--no-enable-prefix-caching`，其余参数不变。
+- **H200 四卡 128K 纯P**　移除 `--enable-prefix-caching`，移除 `--prefix-match-unit`，添加 `--no-enable-prefix-caching`，其余参数不变。
+- **H200 四卡 16K 纯P**　移除 `--enable-prefix-caching`，移除 `--prefix-match-unit`，添加 `--no-enable-prefix-caching`，其余参数不变。
 
 **H200 × 8** · TP2/PP4/EP2
 
@@ -188,8 +190,8 @@ OMP_NUM_THREADS=8 \
 vllm serve /home/weight/Qwen3.8-Flash-Next-FP8 \
   --host 127.0.0.1 --port 18268 --served-model-name qwen38-flash-next-fp8 --tensor-parallel-size 2 \
   --data-parallel-size 1 --max-model-len 133120 --enable-prefix-caching --pipeline-parallel-size 4 \
-  --enable-expert-parallel --api-server-count 1 --worker-extension-cls parallel_observer.KVObserver \
-  --max-num-batched-tokens 18432 --gpu-memory-utilization 0.85 --prefix-match-unit 64
+  --enable-expert-parallel --api-server-count 1 --max-num-batched-tokens 18432 \
+  --gpu-memory-utilization 0.85 --prefix-match-unit 64
 ```
 
 **H20 × 4** · TP2/DP2/EP4
@@ -209,7 +211,9 @@ VLLM_ENGINE_READY_TIMEOUT_S=1800 VLLM_USE_RUST_FRONTEND=1 OMP_NUM_THREADS=8 \
 
 ### Step-5-Preview
 
-**H200 × 8** · TP2/PP4/EP2 · † SM90 合并打分内核
+**H200 × 8** · TP2/PP4/EP2 · **† 需自定义代码** · SM90 合并打分内核
+
+从仓库根目录执行 `bash extensions/step-h200-p90/start.sh`。下方为原测命令，仅供核对参数。
 
 ```bash
 VLLM_PP_LAYER_PARTITION=23,23,23,23 \
@@ -227,7 +231,9 @@ VLLM_PP_LAYER_PARTITION=23,23,23,23 \
 
 ### DeepSeek-V4.1-Flash-1017
 
-**H200 × 8** · TP1/DP8/EP8 · † 静态专家布局与逐行掩码 · 共享内存 64 GiB · 待继续调优后更新
+**H200 × 8** · TP1/DP8/EP8 · **† 需自定义代码** · 静态专家布局与逐行掩码 · 共享内存 64 GiB · 待继续调优后更新
+
+从仓库根目录执行 `bash extensions/ds-h200-d128/start.sh`。下方为原测命令，仅供核对参数。
 
 ```bash
 VLLM_USE_V2_MODEL_RUNNER=1 VLLM_USE_DEEP_GEMM=1 VLLM_MOE_USE_DEEP_GEMM=1 \
@@ -246,7 +252,9 @@ VLLM_USE_V2_MODEL_RUNNER=1 VLLM_USE_DEEP_GEMM=1 VLLM_MOE_USE_DEEP_GEMM=1 \
   --eplb-config '{"num_redundant_experts":0,"window_size":128,"step_interval":65536,"use_async":true,"log_balancedness":false,"log_balancedness_interval":128,"communicator":"symm_mem"}'
 ```
 
-**H20 × 8** · TP1/DP8/EP8 · † 校准后重排专家
+**H20 × 8** · TP1/DP8/EP8 · **† 需自定义代码** · 校准后重排专家
+
+从仓库根目录执行 `bash extensions/ds-h20-d128/start.sh`（仅限隔离容器，启动后按提示校准并重排专家）。下方为原测命令，仅供核对参数。
 
 ```bash
 VLLM_USE_V2_MODEL_RUNNER=1 VLLM_ENGINE_READY_TIMEOUT_S=2700 VLLM_HUMMING_MOE_GEMM_TYPE=indexed \
@@ -276,13 +284,14 @@ vllm serve /home/weight/Qwen3.5-397B-A17B-FP8 \
   --data-parallel-size 4 --max-model-len 133120 --enable-prefix-caching --enable-expert-parallel \
   --api-server-count 4 \
   --speculative-config '{"method": "mtp", "num_speculative_tokens": 3, "use_local_argmax_reduction": true}' \
-  --language-model-only --worker-extension-cls kv_observer.KVObserver --max-num-batched-tokens 2048 \
-  --max-num-seqs 64 --prefix-match-unit 64 --all2all-backend flashinfer_nvlink_one_sided \
-  --kv-cache-dtype fp8 --mamba-ssm-cache-dtype bfloat16 --renderer-num-workers 4 \
-  --attention-backend FLASHINFER
+  --language-model-only --max-num-batched-tokens 2048 --max-num-seqs 64 --prefix-match-unit 64 \
+  --all2all-backend flashinfer_nvlink_one_sided --kv-cache-dtype fp8 --mamba-ssm-cache-dtype bfloat16 \
+  --renderer-num-workers 4 --attention-backend FLASHINFER
 ```
 
-**H20 × 8** · TP2/DP4/EP8 · † 专家重排与布局冻结
+**H20 × 8** · TP2/DP4/EP8 · **† 需自定义代码** · 专家重排与布局冻结
+
+从仓库根目录执行 `bash extensions/q397-h20-d128/start.sh`（仅限隔离容器，启动后按提示校准并重排专家）。下方为原测命令，仅供核对参数。
 
 ```bash
 VLLM_HUMMING_MOE_GEMM_TYPE=indexed \
@@ -306,7 +315,7 @@ VLLM_HUMMING_MOE_GEMM_TYPE=indexed \
 vllm serve /home/weight/Qwen3.6-35B-A3B-FP8 \
   --host 127.0.0.1 --port 18260 --served-model-name qwen36-35b-fp8 --tensor-parallel-size 1 \
   --data-parallel-size 1 --max-model-len 133120 --enable-prefix-caching --language-model-only \
-  --worker-extension-cls kv_observer.KVObserver --prefix-match-unit 64
+  --prefix-match-unit 64
 ```
 
 **H20 × 1** · TP1
@@ -317,9 +326,8 @@ OMP_NUM_THREADS=4 MAX_JOBS=4 TORCHINDUCTOR_COMPILE_THREADS=3 \
   --host 127.0.0.1 --port 28442 --served-model-name qwen36-35b --tensor-parallel-size 1 \
   --data-parallel-size 1 --max-model-len 133120 --enable-prefix-caching \
   --speculative-config '{"method": "mtp", "num_speculative_tokens": 4}' --language-model-only \
-  --worker-extension-cls kv_observer.KVObserver --max-num-batched-tokens 8192 \
-  --gpu-memory-utilization 0.94 --prefix-match-unit 32 --kv-cache-dtype fp8 --max-num-seqs 64 \
-  --attention-backend FLASHINFER
+  --max-num-batched-tokens 8192 --gpu-memory-utilization 0.94 --prefix-match-unit 32 \
+  --kv-cache-dtype fp8 --max-num-seqs 64 --attention-backend FLASHINFER
 ```
 
 ### Qwen3.8-27B
@@ -331,7 +339,7 @@ vllm serve /home/weight/Qwen3.8-27B \
   --host 127.0.0.1 --port 18259 --served-model-name qwen38-27b --tensor-parallel-size 1 \
   --data-parallel-size 1 --max-model-len 133120 --enable-prefix-caching \
   --speculative-config '{"method": "mtp", "num_speculative_tokens": 2}' --language-model-only \
-  --worker-extension-cls kv_observer.KVObserver --prefix-match-unit 64
+  --prefix-match-unit 64
 ```
 
 **H20 × 1** · TP1
@@ -342,9 +350,8 @@ OMP_NUM_THREADS=4 MAX_JOBS=4 TORCHINDUCTOR_COMPILE_THREADS=3 \
   --host 127.0.0.1 --port 28446 --served-model-name qwen38-27b --tensor-parallel-size 1 \
   --data-parallel-size 1 --max-model-len 133120 --enable-prefix-caching \
   --speculative-config '{"method": "mtp", "num_speculative_tokens": 4}' --language-model-only \
-  --worker-extension-cls kv_observer.KVObserver --max-num-batched-tokens 8192 \
-  --gpu-memory-utilization 0.94 --prefix-match-unit 32 --kv-cache-dtype fp8 --max-num-seqs 64 \
-  --attention-backend FLASHINFER
+  --max-num-batched-tokens 8192 --gpu-memory-utilization 0.94 --prefix-match-unit 32 \
+  --kv-cache-dtype fp8 --max-num-seqs 64 --attention-backend FLASHINFER
 ```
 
 ### Qwen3.8-Flash-Next
@@ -357,10 +364,9 @@ OMP_NUM_THREADS=8 \
   --host 127.0.0.1 --port 18424 --served-model-name qwen38-flash-next-fp8 --tensor-parallel-size 2 \
   --data-parallel-size 2 --max-model-len 133120 --enable-prefix-caching --enable-expert-parallel \
   --api-server-count 1 --speculative-config '{"method": "mtp", "num_speculative_tokens": 3}' \
-  --worker-extension-cls parallel_observer.KVObserver --max-num-batched-tokens 8192 --max-num-seqs 64 \
-  --gpu-memory-utilization 0.85 --prefix-match-unit 128 --kv-cache-dtype fp8 \
-  --data-parallel-rpc-port 19224 --moe-backend triton --attention-config.indexer_kv_dtype fp8 \
-  --block-size 3200
+  --max-num-batched-tokens 8192 --max-num-seqs 64 --gpu-memory-utilization 0.85 \
+  --prefix-match-unit 128 --kv-cache-dtype fp8 --data-parallel-rpc-port 19224 --moe-backend triton \
+  --attention-config.indexer_kv_dtype fp8 --block-size 3200
 ```
 
 - **H200 四卡 16K 纯D**　改用 `--max-model-len 18432`，改用 `--max-num-seqs 128`，其余参数不变。
@@ -377,7 +383,7 @@ VLLM_USE_RUST_FRONTEND=1 OMP_NUM_THREADS=8 \
   --tool-call-parser qwen3_coder --reasoning-parser qwen3 \
   --limit-mm-per-prompt '{"image":0,"video":0}' --enable-prefix-caching \
   --speculative-config '{"method":"mtp","num_speculative_tokens":3}' --block-size 3200 \
-  --prefix-match-unit 128 --worker-extension-cls kv_observer.KVObserver
+  --prefix-match-unit 128
 ```
 
 ### Step-5-Preview
@@ -389,7 +395,7 @@ vllm serve /home/weight/Step-5-Preview \
   --host 127.0.0.1 --port 18426 --served-model-name step5 --tensor-parallel-size 4 \
   --data-parallel-size 2 --max-model-len 133120 --enable-prefix-caching --enable-expert-parallel \
   --api-server-count 1 --speculative-config '{"method": "mtp", "num_speculative_tokens": 3}' \
-  --worker-extension-cls parallel_observer.KVObserver --max-num-batched-tokens 2048 --max-num-seqs 16 \
-  --gpu-memory-utilization 0.96 --data-parallel-rpc-port 19226 --data-parallel-backend mp \
-  --distributed-executor-backend mp --disable-custom-all-reduce
+  --max-num-batched-tokens 2048 --max-num-seqs 16 --gpu-memory-utilization 0.96 \
+  --data-parallel-rpc-port 19226 --data-parallel-backend mp --distributed-executor-backend mp \
+  --disable-custom-all-reduce
 ```

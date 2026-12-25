@@ -69,26 +69,33 @@ class OfflineFlow(unittest.TestCase):
         self.assertTrue(catalog["step-h200-p16"]["extension"])
         self.assertTrue(catalog["q27-h200-p90"]["extension"])
 
-    def test_measured_commands_match_results_and_keep_separate_baselines(self):
-        measured, base = recipes.launches(), recipes.launches(baseline=True)
-        for key, row in base.items():
-            expected = row if row["baseResult"] else row["extra"] or row
-            self.assertEqual(measured[key]["command"], expected["command"], key)
-            self.assertEqual(measured[key]["parallel"], expected["parallel"], key)
-        for key in ("q397-h200-p90", "q397-h20-d128", "step-h200-p16", "next-h200-d128"):
+    def test_deployment_keeps_custom_code_and_omits_only_observers(self):
+        deploy, measured = recipes.launches(), recipes.launches(measured=True)
+        for key, row in recipes.launches(baseline=True).items():
+            original = row if row["baseResult"] else row["extra"] or row
+            self.assertEqual(measured[key]["command"], original["command"], key)
+            self.assertEqual(deploy[key]["parallel"], original["parallel"], key)
+            if original.get("kind") == "custom":
+                self.assertEqual(deploy[key]["command"], original["command"], key)
+            else:
+                self.assertNotIn("--worker-extension-cls", deploy[key]["command"], key)
+                self.assertEqual(deploy[key]["command"], row["command"], key)
+        for key in ("q397-h200-p90", "q397-h20-d128", "step-h200-p16"):
             script, meta = recipes.lookup(key)
-            self.assertEqual(meta["launcher"], f"extensions/{key}/start.sh")
-            self.assertEqual(meta["parallel"], base[key]["extra"]["parallel"])
-            self.assertEqual(script.splitlines()[2:], base[key]["extra"]["command"].splitlines())
+            self.assertEqual(script.splitlines()[2:], [f"bash extensions/{key}/start.sh"])
+            self.assertTrue((recipes.ROOT / meta["launcher"]).is_file())
+            self.assertEqual(meta["parallel"], measured[key]["parallel"])
+            raw, _ = recipes.lookup(key, measured=True)
+            self.assertEqual(raw.splitlines()[2:], measured[key]["command"].splitlines())
         script, info = recipes.lookup("ds-h20-p16")
         self.assertNotIn("launcher", info)
         self.assertNotIn("observation", info)
         self.assertEqual(script, recipes.command("ds-h20-p16"))
-        with patch("sys.argv", ["recipes.py", "show", "next-h200-d128", "--baseline"]), \
-                patch("sys.stdout", new_callable=io.StringIO) as script, patch("sys.stderr", io.StringIO()):
-            recipes.main()
-        self.assertEqual(script.getvalue(), recipes.command("next-h200-d128"))
-        self.assertNotIn("--worker-extension-cls", script.getvalue())
+        for option, has_observer in (("--baseline", False), ("--measured", True)):
+            with patch("sys.argv", ["recipes.py", "show", "next-h200-d128", option]), \
+                    patch("sys.stdout", new_callable=io.StringIO) as script, patch("sys.stderr", io.StringIO()):
+                recipes.main()
+            self.assertEqual("--worker-extension-cls" in script.getvalue(), has_observer)
 
     def test_chat_lookup_keeps_script_clean(self):
         key = "next-h20-d128"
@@ -104,8 +111,9 @@ class OfflineFlow(unittest.TestCase):
                 patch("sys.stderr", new_callable=io.StringIO) as details:
             recipes.main()
         self.assertEqual(script.getvalue(), recipes.lookup(key)[0])
-        self.assertIn("--worker-extension-cls", script.getvalue())
+        self.assertNotIn("--worker-extension-cls", script.getvalue())
         meta = json.loads(details.getvalue())
+        self.assertNotIn("launcher", meta)
         self.assertEqual(meta["interface"], "/v1/chat/completions")
         self.assertEqual(meta["version"], "0.33.0")
         self.assertIn("重测基线", meta["usage"])

@@ -91,32 +91,38 @@ def catalog():
     return result
 
 
-def launches(*, baseline=False):
-    """Use the measured command, except for the separate DP8 comparison to TP8."""
-    return {
-        row["id"]: row if baseline or row["baseResult"] or not row["extra"] else row["extra"]
-        for group in guide_data()["groups"] for row in group["rows"]
-    }
+def launches(*, baseline=False, measured=False):
+    """Use the tuned command without optional instrumentation unless requested."""
+    def select(row):
+        extra = row["extra"]
+        if baseline or row["baseResult"] or not extra:
+            return row
+        return extra if measured or extra["kind"] == "custom" else row
+
+    return {row["id"]: select(row) for group in guide_data()["groups"] for row in group["rows"]}
 
 
-def lookup(key, *, baseline=False):
+def lookup(key, *, baseline=False, measured=False):
     meta = catalog().get(key)
     check(meta is not None, f"未知配方 {key}")
-    selected = launches(baseline=baseline).get(key)
+    selected = launches(baseline=baseline, measured=measured).get(key)
     if selected is None:
         addition = ROOT / "recipes/additions" / (key + ".sh")
         check(addition.is_file(), f"指南中找不到 {key}，请核对索引")
         return addition.read_text(encoding="utf-8"), meta
     if not baseline:
         meta.pop("baseline", None)
-        if selected.get("baseResult"):
+        if not measured or selected.get("baseResult"):
             meta.pop("observation", None)
         if selected.get("kind"):
             meta.update({k: selected[k] for k in ("parallel", "alias", "port", "path")})
             meta["launcher"] = f"extensions/{key}/start.sh"
             if selected["steps"]:
                 meta["steps"] = selected["steps"]
-    return "#!/usr/bin/env bash\nset -euo pipefail\n" + selected["command"] + "\n", meta
+    script = selected["command"]
+    if not measured and "launcher" in meta:
+        script = "bash " + meta["launcher"]
+    return "#!/usr/bin/env bash\nset -euo pipefail\n" + script + "\n", meta
 
 
 def command(key):
@@ -132,7 +138,9 @@ def main():
         ls.add_argument("--" + field)
     show = sub.add_parser("show")
     show.add_argument("id")
-    show.add_argument("--baseline", action="store_true", help="取独立基线命令，默认取实测推荐命令")
+    variant = show.add_mutually_exclusive_group()
+    variant.add_argument("--baseline", action="store_true", help="取不加载自定义优化的独立基线")
+    variant.add_argument("--measured", action="store_true", help="查看原测 vllm serve 命令，包含当时的观测参数")
     sub.add_parser("verify")
     sub.add_parser("extract", help="仅补齐索引和扩展包，不创建基础脚本或覆盖已有文件")
     opts = cli.parse_args()
@@ -140,7 +148,7 @@ def main():
         sync(opts.action == "extract")
     elif opts.action == "show":
         import sys
-        script, meta = lookup(opts.id, baseline=opts.baseline)
+        script, meta = lookup(opts.id, baseline=opts.baseline, measured=opts.measured)
         if meta.get("interface") == "/v1/chat/completions":
             meta["usage"] = "历史测量使用 Chat。定长工具只支持 /v1/completions，切换接口需重测基线。见 docs/aisbench.md"
         elif meta.get("baseline") == "native-scoring":
@@ -155,7 +163,7 @@ def main():
             if all(getattr(opts, k) is None or str(row[k]).lower() == getattr(opts, k).lower()
                    for k in ("scene", "gpu", "version", "cards")):
                 parallel = selected.get(key, row)["parallel"]
-                extra = row.get("extension") or ""
+                extra = f"自定义代码 · {row['extension']}" if row.get("extension") else ""
                 print(f"{key:28} {row['model']:26} {row['gpu']} × {row['cards']}   "
                       f"{row['version']}  {parallel}  {extra}  {' '.join(row['notes'])}".rstrip())
 

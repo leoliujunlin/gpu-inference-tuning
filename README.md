@@ -2,7 +2,7 @@
 
 **[在线查启动脚本与实测数据](https://leoliujunlin.github.io/gpu-inference-tuning/guides/vllm-0.34.0.html)** · [P / D 命令速查](guides/vllm-0.34.0.md) · [离线网页](guides/vllm-0.34.0.html) · [贡献指南](CONTRIBUTING.md)
 
-按模型、卡型、P / D 节点和场景筛选。网页默认显示该条件下最高达标单卡吞吐对应的启动命令。勾选「带观测」时使用观测包，复现算子或布局优化时按页面提示运行 `start.sh`。离线使用时，点击 GitHub 文件页的 **Download raw file**，用浏览器打开保存的 HTML 即可。
+按模型、卡型、P / D 节点和场景筛选。默认可复制部署命令，已去掉仅用于观测的参数。标有「自定义」的 [9 项配置](extensions/README.md) 需要额外加载优化代码，请用页面提供的 `start.sh` 启动。离线使用时，点击 GitHub 文件页的 **Download raw file**，用浏览器打开保存的 HTML 即可。
 
 vLLM 0.34.0 阶段收录 DeepSeek-V4.1-Flash、Qwen3.5-397B-A17B、Qwen3.6-35B-A3B、Qwen3.8-27B、Qwen3.8-Flash-Next 和 Step-5-Preview。H200 已收录的配置均使用官方 vLLM 0.34.0。H20 的历史版本按条目标明。
 
@@ -19,14 +19,14 @@ cd gpu-inference-tuning
 
 > 读 AGENTS.md，查 Qwen3.8-Flash-Next 在 H200 四卡上跑 128K 纯D 的推荐命令。说明框架版本、并行配置和是否需要自定义代码。只查本地资料，不连接机器。
 
-[四卡实测配置](https://leoliujunlin.github.io/gpu-inference-tuning/guides/vllm-0.34.0.html#next-h200-d128)使用 vLLM 0.34.0、TP2 / DP2 / EP4。实测轮启用了 KV 观测，取消勾选可复制省略观测的命令。也可用 Python 3.10+ 离线查询。
+[四卡实测配置](https://leoliujunlin.github.io/gpu-inference-tuning/guides/vllm-0.34.0.html#next-h200-d128)使用 vLLM 0.34.0、TP2 / DP2 / EP4。默认命令可直接启动，原测使用的 KV 观测工具收在折叠区。也可用 Python 3.10+ 离线查询。
 
 ```bash
 python tools/recipes.py list --model Flash-Next --gpu H200 --cards 4 --scene d128
 python tools/recipes.py show next-h200-d128
 ```
 
-`show` 默认输出实测命令。若有 `launcher`，复现时用它准备环境并启动服务。加 `--baseline` 可取独立基线。
+`show` 默认输出可从仓库根目录运行的部署命令。用 `--measured` 查看原测的 `vllm serve` 参数，用 `--baseline` 查看独立基线。
 
 **要做实测**，填入已知条件即可。场景、限制和目标按本次要求调整。
 
